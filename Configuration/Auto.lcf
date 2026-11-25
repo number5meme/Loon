@@ -1,13 +1,11 @@
 # 基于 KeLee 魔改自用 - https://raw.githubusercontent.com/luestr/ProxyResource/main/Tool/Loon/Lcf/zh-CN/Loon_Beginner_Config_By_iKeLee.lcf
-# Date: 2025-12-31
-# Author: https://t.me/iKeLee
-# 更多插件可前往 https://hub.kelee.one 安装
+# Date: 2026-11-25
 
 [General]
-doh-server = https://223.5.5.5/dns-query,https://doh.pub/dns-query
 ip-mode = dual
 ipv6-vif = auto
-dns-server = 223.5.5.5,119.29.29.29
+doh-server = https://dns.alidns.com/dns-query,https://doh.pub/dns-query
+dns-server = system,223.5.5.5,119.29.29.29
 sni-sniffing = true
 disable-stun = true
 dns-reject-mode = LoopbackIP
@@ -15,44 +13,51 @@ domain-reject-mode = DNS
 udp-fallback-mode = REJECT
 wifi-access-http-port = 7222
 wifi-access-socks5-port = 7221
-allow-wifi-access = false
+allow-wifi-access = true
 interface-mode = auto
 test-timeout = 5
 disconnect-on-policy-change = false
+mitm-on-wifi-access = true
 internet-test-url = http://connectivitycheck.platform.hicloud.com/generate_204
 proxy-test-url = http://www.gstatic.com/generate_204
 resource-parser = https://raw.githubusercontent.com/sub-store-org/Sub-Store/release/sub-store-parser.loon.min.js
-geoip-url = https://geodata.kelee.one/Country-Masaiki.mmdb
 ipasn-url = https://geodata.kelee.one/GeoLite2-ASN-P3TERX.mmdb
 skip-proxy = 192.168.0.0/16,10.0.0.0/8,172.16.0.0/12,localhost,*.local,e.crashlynatics.com
 bypass-tun = 10.0.0.0/8,100.64.0.0/10,127.0.0.0/8,169.254.0.0/16,172.16.0.0/12,192.0.0.0/24,192.0.2.0/24,192.88.99.0/24,192.168.0.0/16,198.51.100.0/24,203.0.113.0/24,224.0.0.0/4,255.255.255.255/32
 
 [Proxy]
+******
 
 [Remote Proxy]
+
 
 [Remote Filter]
 All = NameRegex, FilterKey = "^(?=.*(.))(?!.*((?i)群|邀请|返利|循环|官网|客服|网站|网址|获取|订阅|流量|到期|机场|下次|版本|官址|备用|过期|已用|联系|邮箱|工单|贩卖|通知|倒卖|防止|国内|地址|频道|无法|说明|使用|提示|特别|访问|支持|教程|关注|更新|作者|加入|超时|收藏|福利|邀请|好友|失联|(\b(USE|USED|TOTAL|EXPIRE|EMAIL|Panel|Channel|Author|Traffic)(\d+)?\b|(\d{4}-\d{2}-\d{2}|\dG)))).*$"
 
 [Proxy Group]
-Manual = select,Fallback,url = http://www.gstatic.com/generate_204,img-url = https://raw.githubusercontent.com/Orz-3/mini/master/Color/Manual.png
-Fallback = fallback,NetAdaptive,url = http://www.gstatic.com/generate_204,interval = 300,max-timeout = 3000,img-url = https://raw.githubusercontent.com/shindgewongxj/WHATSINStash/main/icon/fallback.png
-NetAdaptive = url-test,example,url = http://www.gstatic.com/generate_204,interval = 300,tolerance = 30,img-url = https://raw.githubusercontent.com/Orz-3/mini/master/Color/Auto.png
+Manual = select,Auto,DMIT,DMIT Cloudflare,RakSmart,RakSmart Cloudflare,Memefans,img-url = https://raw.githubusercontent.com/Orz-3/mini/master/Color/Manual.png
+Auto = fallback,DMIT,DMIT Cloudflare,RakSmart,RakSmart Cloudflare,interval = 300,max-timeout = 3000,img-url = https://raw.githubusercontent.com/shindgewongxj/WHATSINStash/main/icon/fallback.png
+DMIT = url-test,DMIT Vision IPv4,DMIT Vision IPv6,interval = 300,tolerance = 30,img-url = https://raw.githubusercontent.com/Orz-3/mini/master/Color/Auto.png
+RakSmart = url-test,RakSmart Vision,interval = 300,tolerance = 50,img-url = https://raw.githubusercontent.com/Orz-3/mini/master/Color/Auto.png
 
 [Rule]
+DOMAIN,play.googleapis.com,REJECT
+DOMAIN-KEYWORD,stripe,Manual
 # 当配置文件中没有任何有效策略组时，Loon将使用内置的PROXY策略组
 # 当配置文件中存在有效的策略组时，内置的PROXY策略组将不再允许被调用，仅可使用用户配置的策略组
 # 配置文件已自带远程GEOIP, cn, DIRECT规则，请勿在此添加
 # 请勿修改远程CN REGION规则的排序甚至删除
-FINAL,Fallback
+FINAL,Manual
 
 [Remote Rule]
-https://raw.githubusercontent.com/number5meme/Loon/refs/heads/main/Rule/AppleIntelligence.lsr, policy=Fallback, tag=AppleIntelligence, enabled=false
-https://raw.githubusercontent.com/number5meme/Loon/refs/heads/main/Rule/Appleicloud.lsr, policy=Fallback, tag=Appleicloud, enabled=false
+https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/ChinaMax/ChinaMax_Domain.list, policy=DIRECT, tag=ChinaMax_Domain, enabled=true
+https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/ChinaMax/ChinaMax.list, policy=DIRECT, tag=ChinaMax, enabled=true
 https://kelee.one/Tool/Loon/Lsr/SpeedtestChina.lsr, policy=DIRECT, tag=SpeedtestChina, enabled=true
-https://kelee.one/Tool/Loon/Lsr/TikTok.lsr, policy=Fallback, tag=TikTok, enabled=true
-https://kelee.one/Tool/Loon/Lsr/AI.lsr, policy=Fallback, tag=AI, enabled=true
-https://kelee.one/Tool/Loon/Lsr/SpeedtestInternational.lsr, policy=Fallback, tag=Speedtest Intl, enabled=true
+https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/Proxy/Proxy_Domain.list, policy=Manual, tag=Proxy_Domain, enabled=true
+https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/Proxy/Proxy.list, policy=Manual, tag=Proxy, enabled=true
+https://kelee.one/Tool/Loon/Lsr/TikTok.lsr, policy=Manual, tag=TikTok, enabled=true
+https://kelee.one/Tool/Loon/Lsr/AI.lsr, policy=Manual, tag=AI, enabled=true
+https://kelee.one/Tool/Loon/Lsr/SpeedtestInternational.lsr, policy=Manual, tag=Speedtest Intl, enabled=true
 https://kelee.one/Tool/Loon/Lsr/LAN_SPLITTER.lsr, policy=DIRECT, tag=LAN, enabled=true
 https://kelee.one/Tool/Loon/Lsr/REGION_SPLITTER.lsr, policy=DIRECT, tag=CN REGION, enabled=true
 
@@ -63,18 +68,22 @@ https://kelee.one/Tool/Loon/Lsr/REGION_SPLITTER.lsr, policy=DIRECT, tag=CN REGIO
 [Script]
 
 [Plugin]
+http://script.hub/file/_start_/https://raw.githubusercontent.com/ddgksf2013/Rewrite/refs/heads/master/Html/General.conf/_end_/General.sgmodule?type=qx-rewrite&n=Google%E9%87%8D%E5%AE%9A%E5%90%91%E5%8A%9F%E8%83%BD%E5%A2%9E%E5%BC%BA%40DivineEngine+%E5%B0%86.cn%E9%87%8D%E5%AE%9A%E5%90%91%E8%87%B3.com&headers=User-Agent:surge&del=true&jqEnabled=true&target=loon-plugin&category=DivineEngine, enabled=true
+http://script.hub/file/_start_/https://ddgksf2013.top/scripts/flightradar24.vip.js/_end_/flightradar24.vip.sgmodule?type=qx-rewrite&n=Flightradar24%E4%BC%9A%E5%91%98%E8%A7%A3%E9%94%81%40ddgksf2013+%E7%99%BB%E5%BD%95%E4%BD%BF%E7%94%A8%EF%BC%8C%E6%97%85%E8%A1%8C%E5%8A%A9%E6%89%8B&headers=User-Agent:surge&del=true&jqEnabled=true&icon=https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/29/24/44/292444b6-4ed2-3c7e-2c0a-850eebc0058c/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/100x100bb.jpg&target=loon-plugin&category=ddgksf2013, enabled=true
+http://script.hub/file/_start_/https://ddgksf2013.top/rewrite/StartUpAds.conf/_end_/StartUpAds.sgmodule?type=qx-rewrite&n=%E5%A2%A8%E9%B1%BC%E5%8E%BB%E5%BC%80%E5%B1%8F2.0%E5%8E%BB%E5%B9%BF%E5%91%8A%40ddgksf2013+%E5%B7%B2%E6%8A%93%E5%8C%85400%E4%BD%99%E5%BA%94%E7%94%A8%E5%8E%BB%E5%BC%80%E5%B1%8F&headers=User-Agent:surge&del=true&jqEnabled=true&icon=https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/81/c6/0d/81c60d9a-26eb-b45d-41e7-77eba2e5c9e5/default-0-1x_U007epad-0-1-0-0-sRGB-85-220-0.png/120x120bb.jpg&target=loon-plugin&category=ddgksf2013, enabled=true
+https://ddgksf2013.top/module/ScriptHub.Loon.plugin, enabled=true
+https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/loon/ipquality-web-test/ipquality-web-test.lpx, enabled=true
+https://kelee.one/Tool/Loon/Lpx/SevenCat_remove_ads.lpx, enabled=true
+https://raw.githubusercontent.com/number5meme/Loon/refs/heads/main/Plugin/Talkatone, policy=Manual, enabled=true
+https://github.com/NSRingo/WeatherKit/releases/download/v4.0.0-beta4/iRingo.WeatherKit.lpx, enabled=true
+https://github.com/NSRingo/Maps/releases/latest/download/iRingo.Maps.plugin, enabled=true
+https://github.com/NSRingo/LocationService/releases/latest/download/iRingo.LocationService.plugin, enabled=true
+https://kelee.one/Tool/Loon/Lpx/Daily_remove_ads.lpx, enabled=true
+https://raw.githubusercontent.com/Roddy-D/Loon_plugins/refs/heads/main/plugin/iptest.lpx, enabled=true
 https://kelee.one/Tool/Loon/Lpx/BlockAdvertisers.lpx, pin=true, enabled=true
 https://kelee.one/Tool/Loon/Lpx/Block_HTTPDNS.lpx, pin=true, enabled=true
 https://raw.githubusercontent.com/number5meme/Loon/refs/heads/main/Plugin/N5M.lpx, pin=true, enabled=true
 https://raw.githubusercontent.com/number5meme/Loon/refs/heads/main/Plugin/N5M%20Plus.lpx, pin=true, enabled=true
-
-https://raw.githubusercontent.com/lonecale/Groceries/90e8430cfe6a8deb8104e8c39893e4c76a7a0d00/Loon/Plugin/Talkatone.plugin, policy=Manual, enabled=true
-https://kelee.one/Tool/Loon/Lpx/SeasunJX3_remove_ads.lpx, enabled=true
-https://github.com/NSRingo/WeatherKit/releases/latest/download/iRingo.WeatherKit.plugin, enabled=true
-https://github.com/NSRingo/Maps/releases/latest/download/iRingo.Maps.plugin, enabled=true
-https://github.com/NSRingo/LocationService/releases/latest/download/iRingo.LocationService.plugin, enabled=true
-
-https://kelee.one/Tool/Loon/Lpx/QuarkBrowser_remove_ads.lpx, enabled=true
 https://kelee.one/Tool/Loon/Lpx/TXDocs_remove_ads.lpx, enabled=true
 https://kelee.one/Tool/Loon/Lpx/smzdm_remove_ads.lpx, enabled=true
 https://kelee.one/Tool/Loon/Lpx/FlyerTea_remove_ads.lpx, enabled=true
@@ -87,18 +96,16 @@ https://kelee.one/Tool/Loon/Lpx/RedPaper_remove_ads.lpx, enabled=true
 https://kelee.one/Tool/Loon/Lpx/XiaoHeiHe_remove_ads.lpx, enabled=true
 https://kelee.one/Tool/Loon/Lpx/Taobao_remove_ads.lpx, enabled=true
 https://kelee.one/Tool/Loon/Lpx/Umetrip_remove_ads.lpx, enabled=true
-https://kelee.one/Tool/Loon/Lpx/ColorfulClouds_remove_ads.lpx, enabled=true
 https://kelee.one/Tool/Loon/Lpx/QQMusic_remove_ads.lpx, enabled=true
 https://kelee.one/Tool/Loon/Lpx/IThome_remove_ads.lpx, enabled=true
-https://kelee.one/Tool/Loon/Lpx/Prevent_DNS_Leaks.lpx, policy=Fallback, enabled=true
+https://kelee.one/Tool/Loon/Lpx/Prevent_DNS_Leaks.lpx, policy=Manual, enabled=true
 https://kelee.one/Tool/Loon/Lpx/Node_detection_tool.lpx, enabled=true
-https://raw.githubusercontent.com/Roddy-D/Loon_plugins/refs/heads/main/plugin/iptest.lpx, enabled=true
-https://kelee.one/Tool/Loon/Lpx/BoxJs.lpx, policy=Fallback, enabled=true
-https://kelee.one/Tool/Loon/Lpx/Sub-Store.lpx, policy=Fallback, enabled=true
-https://kelee.one/Tool/Loon/Lpx/Script-Hub.lpx, policy=Fallback, enabled=true
+https://kelee.one/Tool/Loon/Lpx/BoxJs.lpx, policy=Manual, enabled=true
+https://kelee.one/Tool/Loon/Lpx/Sub-Store.lpx, policy=Manual, enabled=true
+https://kelee.one/Tool/Loon/Lpx/Script-Hub.lpx, policy=Manual, enabled=true
 
 [Mitm]
-ca-p12 = 
-ca-passphrase = 
+ca-p12 = ******
+ca-passphrase = ******
 hostname =
 skip-server-cert-verify = false
