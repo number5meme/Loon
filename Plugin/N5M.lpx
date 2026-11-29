@@ -1,16 +1,16 @@
-#!name=N5M
-#!desc=For Our
-#!date=2026-09-30
-#!homepage=https://github.com/number5meme/Loon
+#!name = N5M
+#!desc = ‌General
+#!date = 2026-11-29
+#!homepage = https://github.com/number5meme/Loon
 #!author = number5meme[https://github.com/number5meme]
-#!icon=https://raw.githubusercontent.com/Orz-3/mini/master/Color/Adblock.png
+#!icon = https://raw.githubusercontent.com/Orz-3/mini/master/Color/Adblock.png
 
 [Argument]
 
 [General]
 bypass-tun =
-skip-proxy =www.baidu.com,yunbusiness.ccb.com,wxh.wo.cn,gate.lagou.com,www.abchina.com.cn,www.shanbay.com,login-service.mobile-bank.psbc.com,mobile-bank.psbc.com,id6.me
-real-ip =*-update.xoyocdn.com,xg-flow.xoyo.com,www.baidu.com,yunbusiness.ccb.com,wxh.wo.cn,gate.lagou.com,www.abchina.com.cn,www.shanbay.com,login-service.mobile-bank.psbc.com,mobile-bank.psbc.com,id6.me,open.e.189.cn,easy-login.10099.com.cn
+skip-proxy = www.baidu.com,yunbusiness.ccb.com,wxh.wo.cn,gate.lagou.com,www.abchina.com.cn,www.shanbay.com,login-service.mobile-bank.psbc.com,mobile-bank.psbc.com,id6.me
+real-ip = *-update.xoyocdn.com,xg-flow.xoyo.com,www.baidu.com,yunbusiness.ccb.com,wxh.wo.cn,gate.lagou.com,www.abchina.com.cn,www.shanbay.com,login-service.mobile-bank.psbc.com,mobile-bank.psbc.com,id6.me,open.e.189.cn,easy-login.10099.com.cn
 dns-server =
 
 [rule]
@@ -90,4 +90,4 @@ IP-CIDR,8.208.0.0/12,DIRECT,no-resolve
 [script]
 
 [mitm]
-hostname=jx3comm.xoyocdn.com, -chatgpt.com, -*.chatgpt.com, -openai.com, -*.openai.com, -oaistatic.com, -*.oaistatic.com, -oaiusercontent.com, -*.oaiusercontent.com, -oaistatsig.com, -*.oaistatsig.com, -*.ct.sendgrid.net, -*.intercom.io, -*.intercomcdn.com, -cdn.openaimerge.com, -cdn.workos.com, -challenges.cloudflare.com, -forwarder.workos.com, -frontend-apps-multi-region.workos.com, -humb.apple.com, -images.workoscdn.com, -js.intercomcdn.com, -js.stripe.com, -o207216.ingest.sentry.io, -o33249.ingest.sentry.io, -rum.browser-intake-datadoghq.com, -setup.workos.com, -workos.imgix.net
+hostname = jx3comm.xoyocdn.com, -chatgpt.com, -*.chatgpt.com, -openai.com, -*.openai.com, -oaistatic.com, -*.oaistatic.com, -oaiusercontent.com, -*.oaiusercontent.com, -oaistatsig.com, -*.oaistatsig.com, -*.ct.sendgrid.net, -*.intercom.io, -*.intercomcdn.com, -cdn.openaimerge.com, -cdn.workos.com, -challenges.cloudflare.com, -forwarder.workos.com, -frontend-apps-multi-region.workos.com, -humb.apple.com, -images.workoscdn.com, -js.intercomcdn.com, -js.stripe.com, -o207216.ingest.sentry.io, -o33249.ingest.sentry.io, -rum.browser-intake-datadoghq.com, -setup.workos.com, -workos.imgix.net
