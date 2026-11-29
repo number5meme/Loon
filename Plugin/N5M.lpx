@@ -90,4 +90,4 @@ IP-CIDR,8.208.0.0/12,DIRECT,no-resolve
 [script]
 
 [mitm]
-hostname=jx3comm.xoyocdn.com
+hostname=jx3comm.xoyocdn.com, -chatgpt.com, -*.chatgpt.com, -openai.com, -*.openai.com, -oaistatic.com, -*.oaistatic.com, -oaiusercontent.com, -*.oaiusercontent.com, -oaistatsig.com, -*.oaistatsig.com, -*.ct.sendgrid.net, -*.intercom.io, -*.intercomcdn.com, -cdn.openaimerge.com, -cdn.workos.com, -challenges.cloudflare.com, -forwarder.workos.com, -frontend-apps-multi-region.workos.com, -humb.apple.com, -images.workoscdn.com, -js.intercomcdn.com, -js.stripe.com, -o207216.ingest.sentry.io, -o33249.ingest.sentry.io, -rum.browser-intake-datadoghq.com, -setup.workos.com, -workos.imgix.net
