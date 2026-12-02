@@ -95,7 +95,7 @@ IP-CIDR,8.208.0.0/12,DIRECT,no-resolve
 
 [rewrite]
 # Google重定向
-request if ${url} ~= /^https?:\/\/(www.)?(g|google)\.cn/i then redirect(302, "https://www.google.com")
+request if ${url} ~= /^https?:\/\/(www\.)?(g|google)\.cn(?=[:\/?#]|$)/i then redirect(302, "https://www.google.com")
 
 [host]
 
