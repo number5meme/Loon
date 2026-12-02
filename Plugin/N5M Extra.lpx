@@ -1,9 +1,9 @@
 #!name = N5M Extra
-#!icon=https://raw.githubusercontent.com/Orz-3/mini/master/Color/Element.png
-#!desc = Extra
-#!author=@number5meme
+#!desc = Extra rules and overrides
+#!date=2026-12-02
 #!homepage=https://github.com/number5meme/Loon
-#!date=2026-11-29
+#!author = number5meme[https://github.com/number5meme]
+#!icon=https://raw.githubusercontent.com/Orz-3/mini/master/Color/Element.png
 
 [Argument]
 
