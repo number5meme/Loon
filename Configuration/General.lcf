@@ -31,27 +31,30 @@ bypass-tun = 10.0.0.0/8,100.64.0.0/10,127.0.0.0/8,169.254.0.0/16,172.16.0.0/12,1
 [Remote Proxy]
 
 [Remote Filter]
-All = NameRegex, FilterKey = "^(?=.*(.))(?!.*((?i)群|邀请|返利|循环|官网|客服|网站|网址|获取|订阅|流量|到期|机场|下次|版本|官址|备用|过期|已用|联系|邮箱|工单|贩卖|通知|倒卖|防止|国内|地址|频道|无法|说明|使用|提示|特别|访问|支持|教程|关注|更新|作者|加入|超时|收藏|福利|邀请|好友|失联|(\b(USE|USED|TOTAL|EXPIRE|EMAIL|Panel|Channel|Author|Traffic)(\d+)?\b|(\d{4}-\d{2}-\d{2}|\dG)))).*$"
+All = NameRegex,Local, FilterKey = "^(?=.*(.))(?!.*((?i)群|邀请|返利|循环|官网|客服|网站|网址|获取|订阅|流量|到期|机场|下次|版本|官址|备用|过期|已用|联系|邮箱|工单|贩卖|通知|倒卖|防止|国内|地址|频道|无法|说明|使用|提示|特别|访问|支持|教程|关注|更新|作者|加入|超时|收藏|福利|邀请|好友|失联|(\b(USE|USED|TOTAL|EXPIRE|EMAIL|Panel|Channel|Author|Traffic)(\d+)?\b|(\d{4}-\d{2}-\d{2}|\dG)))).*$"
 
 [Proxy Group]
-Manual = select,
+Main = select,Auto,Manual,img-url = https://raw.githubusercontent.com/Orz-3/mini/master/Color/Global.png
+Manual = select,All,img-url = https://raw.githubusercontent.com/Orz-3/mini/master/Color/Manual.png
+Auto = fallback,VPS,interval = 300,max-timeout = 3000,img-url = https://raw.githubusercontent.com/Orz-3/mini/master/Color/Auto.png
+VPS = url-test,node,interval = 300,tolerance = 30,img-url = https://raw.githubusercontent.com/Orz-3/mini/master/Color/Urltest.png
 
 [Rule]
 # 当配置文件中没有任何有效策略组时，Loon将使用内置的PROXY策略组
 # 当配置文件中存在有效的策略组时，内置的PROXY策略组将不再允许被调用，仅可使用用户配置的策略组
 # 配置文件已自带远程GEOIP, cn, DIRECT规则，请勿在此添加
 # 请勿修改远程CN REGION规则的排序甚至删除
-FINAL,Manual
+FINAL,Main
 
 [Remote Rule]
 https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/ChinaMax/ChinaMax_Domain.list, policy=DIRECT, tag=ChinaMax_Domain, enabled=true
 https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/ChinaMax/ChinaMax.list, policy=DIRECT, tag=ChinaMax, enabled=true
 https://kelee.one/Tool/Loon/Lsr/SpeedtestChina.lsr, policy=DIRECT, tag=SpeedtestChina, enabled=true
-https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/Proxy/Proxy_Domain.list, policy=Manual, tag=Proxy_Domain, enabled=true
-https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/Proxy/Proxy.list, policy=Manual, tag=Proxy, enabled=true
-https://kelee.one/Tool/Loon/Lsr/TikTok.lsr, policy=Manual, tag=TikTok, enabled=true
-https://kelee.one/Tool/Loon/Lsr/AI.lsr, policy=Manual, tag=AI, enabled=true
-https://kelee.one/Tool/Loon/Lsr/SpeedtestInternational.lsr, policy=Manual, tag=Speedtest Intl, enabled=true
+https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/Proxy/Proxy_Domain.list, policy=Main, tag=Proxy_Domain, enabled=true
+https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/Proxy/Proxy.list, policy=Main, tag=Proxy, enabled=true
+https://kelee.one/Tool/Loon/Lsr/TikTok.lsr, policy=Main, tag=TikTok, enabled=true
+https://kelee.one/Tool/Loon/Lsr/AI.lsr, policy=Main, tag=AI, enabled=true
+https://kelee.one/Tool/Loon/Lsr/SpeedtestInternational.lsr, policy=Main, tag=Speedtest Intl, enabled=true
 https://kelee.one/Tool/Loon/Lsr/LAN_SPLITTER.lsr, policy=DIRECT, tag=LAN, enabled=true
 https://kelee.one/Tool/Loon/Lsr/REGION_SPLITTER.lsr, policy=DIRECT, tag=CN REGION, enabled=true
 
@@ -67,7 +70,7 @@ https://kelee.one/Tool/Loon/Lpx/BlockAdvertisers.lpx, pin=true, enabled=true
 # HTTPDNS拦截器
 https://kelee.one/Tool/Loon/Lpx/Block_HTTPDNS.lpx, pin=true, enabled=true
 # 自用
-https://raw.githubusercontent.com/number5meme/Loon/refs/heads/main/Plugin/N5M.lpx, policy=Manual, pin=true, enabled=true
+https://raw.githubusercontent.com/number5meme/Loon/refs/heads/main/Plugin/N5M.lpx, policy=Main, pin=true, enabled=true
 https://raw.githubusercontent.com/number5meme/Loon/refs/heads/main/Plugin/N5M Extra.lpx, pin=true, enabled=true
 # 墨鱼插件
 https://ddgksf2013.top/module/ScriptHub.Loon.plugin, enabled=true
@@ -80,7 +83,7 @@ https://github.com/NSRingo/WeatherKit/releases/download/v4.0.0-beta4/iRingo.Weat
 https://github.com/NSRingo/Maps/releases/latest/download/iRingo.Maps.plugin, enabled=true
 https://raw.githubusercontent.com/number5meme/Loon/main/NSRingo/LocationService/iRingo.LocationService.plugin, enabled=true
 # Talkatone
-https://raw.githubusercontent.com/number5meme/Loon/refs/heads/main/Plugin/Talkatone, policy=Manual, enabled=true
+https://raw.githubusercontent.com/number5meme/Loon/refs/heads/main/Plugin/Talkatone, policy=Main, enabled=true
 # kelee去广告
 https://kelee.one/Tool/Loon/Lpx/TXDocs_remove_ads.lpx, enabled=true
 https://kelee.one/Tool/Loon/Lpx/smzdm_remove_ads.lpx, enabled=true
@@ -103,13 +106,13 @@ https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/loon/ipquali
 # 节点质量查询
 https://raw.githubusercontent.com/Roddy-D/Loon_plugins/refs/heads/main/plugin/iptest.lpx, enabled=true
 # DNS防泄漏
-https://kelee.one/Tool/Loon/Lpx/Prevent_DNS_Leaks.lpx, policy=Manual, enabled=true
+https://kelee.one/Tool/Loon/Lpx/Prevent_DNS_Leaks.lpx, policy=Main, enabled=true
 # 节点检测
 https://kelee.one/Tool/Loon/Lpx/Node_detection_tool.lpx, enabled=true
 # 工具
-https://kelee.one/Tool/Loon/Lpx/BoxJs.lpx, policy=Manual, enabled=true
-https://kelee.one/Tool/Loon/Lpx/Sub-Store.lpx, policy=Manual, enabled=true
-https://kelee.one/Tool/Loon/Lpx/Script-Hub.lpx, policy=Manual, enabled=true
+https://kelee.one/Tool/Loon/Lpx/BoxJs.lpx, policy=Main, enabled=true
+https://kelee.one/Tool/Loon/Lpx/Sub-Store.lpx, policy=Main, enabled=true
+https://kelee.one/Tool/Loon/Lpx/Script-Hub.lpx, policy=Main, enabled=true
 
 [Mitm]
 ca-p12 = 
