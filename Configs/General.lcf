@@ -39,11 +39,11 @@ DMIT = url-test,DMIT,interval = 300,tolerance = 30,img-url = https://raw.githubu
 FINAL,Main
 
 [Remote Rule]
-https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/ChinaMax/ChinaMax_Domain.list, policy=DIRECT, tag=ChinaMax_Domain, enabled=true
-https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/ChinaMax/ChinaMax.list, policy=DIRECT, tag=ChinaMax, enabled=true
+https://raw.githubusercontent.com/number5meme/Loon/main/ios_rule_script/rule/Loon/ChinaMax/ChinaMax_Domain.list, policy=DIRECT, tag=ChinaMax_Domain, enabled=true
+https://raw.githubusercontent.com/number5meme/Loon/main/ios_rule_script/rule/Loon/ChinaMax/ChinaMax.list, policy=DIRECT, tag=ChinaMax, enabled=true
 https://kelee.one/Tool/Loon/Lsr/SpeedtestChina.lsr, policy=DIRECT, tag=SpeedtestChina, enabled=true
-https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/Proxy/Proxy_Domain.list, policy=Main, tag=Proxy_Domain, enabled=true
-https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/Proxy/Proxy.list, policy=Main, tag=Proxy, enabled=true
+https://raw.githubusercontent.com/number5meme/Loon/main/ios_rule_script/rule/Loon/Proxy/Proxy_Domain.list, policy=Main, tag=Proxy_Domain, enabled=true
+https://raw.githubusercontent.com/number5meme/Loon/main/ios_rule_script/rule/Loon/Proxy/Proxy.list, policy=Main, tag=Proxy, enabled=true
 https://kelee.one/Tool/Loon/Lsr/TikTok.lsr, policy=Main, tag=TikTok, enabled=true
 https://kelee.one/Tool/Loon/Lsr/AI.lsr, policy=Main, tag=AI, enabled=true
 https://kelee.one/Tool/Loon/Lsr/SpeedtestInternational.lsr, policy=Main, tag=Speedtest Intl, enabled=true
