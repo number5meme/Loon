@@ -1,5 +1,4 @@
-# 魔改自用
-# Date: 2026-12-08
+# Date: 2026-12-16
 
 # 1. 基础端口设置
 port: 7890
@@ -111,26 +110,6 @@ proxies:
         max-concurrency: "250"
       mode: "auto"
       path: "/"
-
-  - name: DMIT HY2 IPv4
-    type: hysteria2
-    server: "192.0.2.10"
-    port: 443
-    password: "REPLACE_WITH_HY2_AUTH"
-    obfs: salamander
-    obfs-password: "REPLACE_WITH_SALAMANDER_PASSWORD"
-    skip-cert-verify: false
-    alpn: ["h3"]
-
-  - name: DMIT HY2 IPv6
-    type: hysteria2
-    server: "2001:db8::10"
-    port: 443
-    password: "REPLACE_WITH_HY2_AUTH"
-    obfs: salamander
-    obfs-password: "REPLACE_WITH_SALAMANDER_PASSWORD"
-    skip-cert-verify: false
-    alpn: ["h3"]
     
   - name: DMIT CDN
     type: "vless"
@@ -185,16 +164,6 @@ proxies:
         max-concurrency: "250"
       mode: "auto"
       path: "/"
-
-  - name: RakSmart HY2
-    type: hysteria2
-    server: "192.0.2.10"
-    port: 443
-    password: "REPLACE_WITH_HY2_AUTH"
-    obfs: salamander
-    obfs-password: "REPLACE_WITH_SALAMANDER_PASSWORD"
-    skip-cert-verify: false
-    alpn: ["h3"]
 
   - name: RakSmart CDN
     type: "vless"
