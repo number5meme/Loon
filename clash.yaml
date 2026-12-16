@@ -382,19 +382,19 @@ rule-providers:
 
   ChinaMax:
     <<: *RuleProviders
-    url: 'https://raw.githubusercontent.com/number5meme/ios_rule_script/master/rule/Clash/ChinaMax/ChinaMax.yaml'
+    url: 'https://raw.githubusercontent.com/number5meme/Loon/main/ios_rule_script/rule/Clash/ChinaMax/ChinaMax.yaml'
     path: './rules/ChinaMax.yaml'
 
   ChinaMax_Domain:
     <<: *RuleProviders
     behavior: domain
-    url: 'https://raw.githubusercontent.com/number5meme/ios_rule_script/master/rule/Clash/ChinaMax/ChinaMax_Domain.yaml'
+    url: 'https://raw.githubusercontent.com/number5meme/Loon/main/ios_rule_script/rule/Clash/ChinaMax/ChinaMax_Domain.yaml'
     path: './rules/ChinaMax_Domain.yaml'
 
   ChinaMax_IP:
     <<: *RuleProviders
     behavior: ipcidr
-    url: 'https://raw.githubusercontent.com/number5meme/ios_rule_script/master/rule/Clash/ChinaMax/ChinaMax_IP.yaml'
+    url: 'https://raw.githubusercontent.com/number5meme/Loon/main/ios_rule_script/rule/Clash/ChinaMax/ChinaMax_IP.yaml'
     path: './rules/ChinaMax_IP.yaml'
 
   site_webrtc:
