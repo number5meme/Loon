@@ -39,22 +39,24 @@ DMIT = url-test,DMIT,interval = 300,tolerance = 30,img-url = https://raw.githubu
 FINAL,Main
 
 [Remote Rule]
+# China
 https://raw.githubusercontent.com/number5meme/Loon/main/ios_rule_script/rule/Loon/ChinaMax/ChinaMax_Domain.list, policy=DIRECT, tag=ChinaMax_Domain, enabled=true
 https://raw.githubusercontent.com/number5meme/Loon/main/ios_rule_script/rule/Loon/ChinaMax/ChinaMax.list, policy=DIRECT, tag=ChinaMax, enabled=true
+# SpeedtestChina
 https://kelee.one/Tool/Loon/Lsr/SpeedtestChina.lsr, policy=DIRECT, tag=SpeedtestChina, enabled=true
+# Proxy
 https://raw.githubusercontent.com/number5meme/Loon/main/ios_rule_script/rule/Loon/Proxy/Proxy_Domain.list, policy=Main, tag=Proxy_Domain, enabled=true
 https://raw.githubusercontent.com/number5meme/Loon/main/ios_rule_script/rule/Loon/Proxy/Proxy.list, policy=Main, tag=Proxy, enabled=true
+# TikTok
 https://kelee.one/Tool/Loon/Lsr/TikTok.lsr, policy=Main, tag=TikTok, enabled=true
+# AI
 https://kelee.one/Tool/Loon/Lsr/AI.lsr, policy=Main, tag=AI, enabled=true
+# Speedtest Intl
 https://kelee.one/Tool/Loon/Lsr/SpeedtestInternational.lsr, policy=Main, tag=Speedtest Intl, enabled=true
-https://kelee.one/Tool/Loon/Lsr/LAN_SPLITTER.lsr, policy=DIRECT, tag=LAN, enabled=true
-https://kelee.one/Tool/Loon/Lsr/REGION_SPLITTER.lsr, policy=DIRECT, tag=CN REGION, enabled=true
-
-[Host]
-
-[Rewrite]
-
-[Script]
+# LAN
+https://raw.githubusercontent.com/number5meme/Loon/refs/heads/main/Rule/LAN.lsr, policy=DIRECT, tag=LAN, enabled=true
+# CN
+https://raw.githubusercontent.com/number5meme/Loon/refs/heads/main/Rule/CN.lsr, policy=DIRECT, tag=CN, enabled=true
 
 [Plugin]
 # 广告平台拦截器
@@ -112,5 +114,4 @@ https://raw.githubusercontent.com/Script-Hub-Org/Script-Hub/main/modules/script-
 [Mitm]
 ca-p12 = 
 ca-passphrase = 
-hostname =
 skip-server-cert-verify = false
