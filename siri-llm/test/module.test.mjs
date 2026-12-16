@@ -19,7 +19,7 @@ test("元信息：名称、分类、版本、说明，都没有 emoji", () => {
 	assert.equal(find("#!category"), "#!category = AI");
 	assert.equal(find("#!version"), "#!version = 1.2.3");
 	assert.equal(find("#!date"), "#!date = 2026-11-05 03:12:00");
-	assert.ok(find("#!desc = ").includes("Grok / Claude / GPT / Gemini / DeepSeek"));
+	assert.ok(find("#!desc = ").includes("Grok / Claude / ChatGPT / Gemini / DeepSeek"));
 	assert.ok(find("#!desc = ").includes("反馈与申诉"), "简介里要告诉用户设置面板怎么打开");
 	assert.ok(find("#!desc = ").includes("写作工具和视觉智能也一并接管，每一项都能单独开关"), "简介里要提到另外两类请求和开关");
 	assert.ok(find("#!desc = ").includes("设置面板里还能添加自己的服务商"), "简介里要提到可以添加自定义服务商");
@@ -78,7 +78,12 @@ test("四条拦截规则各自只命中该命中的地址，且都不含逗号�
 	const request = new RegExp(PATTERNS.request);
 	assert.ok(request.test(`https://${SIRI_HOST}/v1/sessions/responses`));
 	assert.ok(request.test(`https://${SIRI_HOST}/v1/sessions/responses?x=1`));
+	assert.ok(request.test(`https://${SIRI_HOST}/v1/sessions/sess_367748ac-1d7d-4161-ad1c-f73cd2f93715/responses`), "追问发往带会话号的地址");
+	assert.ok(request.test(`https://${SIRI_HOST}/v1/sessions/sess_367748ac-1d7d-4161-ad1c-f73cd2f93715/responses?x=1`));
 	assert.ok(!request.test(`https://${SIRI_HOST}/v1/sessions/responses/abc`));
+	assert.ok(!request.test(`https://${SIRI_HOST}/v1/sessions/sess_x/responses/abc`));
+	assert.ok(!request.test(`https://${SIRI_HOST}/v1/sessions//responses`));
+	assert.ok(!request.test(`https://${SIRI_HOST}/v1/sessions/a/b/responses`));
 	assert.ok(!request.test(`https://${SIRI_HOST}/v1/sessions`));
 	assert.ok(!request.test(`http://${SIRI_HOST}/v1/sessions/responses`));
 

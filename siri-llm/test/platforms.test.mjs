@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { ARGUMENTS } from "../src/arguments.mjs";
 import { bundleOptions } from "../bundle-options.mjs";
@@ -10,6 +11,7 @@ import { renderLoon, renderModule, renderQuanX, renderStash } from "../src/modul
  * 并且彼此对得上：拦截地址、主机名、超时、参数、脚本文件名。
  */
 const BASE = "https://raw.example.com/me/repo/main/dist";
+const ICON = "https://raw.githubusercontent.com/githubdulong/Script/master/BabyBackup/icons/siri-llm.png";
 const options = { version: "1.2.3", date: "2026-11-05 03:12:00", scriptBase: BASE };
 const files = { Surge: renderModule(options), Loon: renderLoon(options), "Quantumult X": renderQuanX(options), Stash: renderStash(options) };
 const HOSTS = [SIRI_HOST, OAUTH_HOST, IMAGE_HOST];
@@ -55,6 +57,7 @@ test("Loon：元信息的顺序和写法同用户的 .lpx（#!key=value，等号
 		header.map(line => /^#!([a-z_]+)=\S/.exec(line)?.[1]),
 		["name", "desc", "author", "tag", "system", "loon_version", "homepage", "icon", "date"],
 	);
+	assert.ok(header.includes(`#!icon=${ICON}`));
 	assert.ok(header.includes("#!name=Siri 大模型"));
 	assert.ok(header.includes("#!author=baby"));
 	assert.ok(header.includes("#!system=ios"));
@@ -115,14 +118,11 @@ test("Loon [Script]：旧语法 http-request <正则> script-path=…，参数�
 	assert.equal(tags.size, HOOKS.length, "每条的标签不重复");
 });
 
-test("Quantumult X：只有 [rewrite_local] 和 [mitm]，没有注释和参数；要读请求体的用 script-analyze-echo-response，其余用 script-echo-response", () => {
+test("Quantumult X：远程重写文件，只有规则和 hostname 行，没有段头、注释和参数；要读请求体的用 script-analyze-echo-response，其余用 script-echo-response", () => {
 	const all = lines(files["Quantumult X"]);
-	assert.deepEqual(
-		all.filter(line => /^\[.*\]$/.test(line)),
-		["[rewrite_local]", "[mitm]"],
-	);
+	assert.ok(!all.some(line => /^\[.*\]$/.test(line)), "远程重写不能带段头，QX 会报 Invalid Line");
 	assert.ok(!all.some(line => /^\s*[#;]/.test(line)), "配置里没有注释");
-	const rules = section(files["Quantumult X"], "[rewrite_local]");
+	const rules = all.filter(line => line && !line.startsWith("hostname = "));
 	assert.equal(rules.length, HOOKS.length);
 	for (const [index, line] of rules.entries()) {
 		const match = /^(\S+) url (script-analyze-echo-response|script-echo-response) (\S+)$/.exec(line);
@@ -132,24 +132,26 @@ test("Quantumult X：只有 [rewrite_local] 和 [mitm]，没有注释和参数�
 		assert.equal(match[2], surgeHook(name).body ? "script-analyze-echo-response" : "script-echo-response", `${name}`);
 		assert.equal(match[3], `${BASE}/SiriLLM.${name}.js`);
 	}
-	assert.deepEqual(section(files["Quantumult X"], "[mitm]"), [`hostname = ${HOSTS.join(", ")}`]);
+	assert.deepEqual(all.filter(line => line.startsWith("hostname = ")), [`hostname = ${HOSTS.join(", ")}`]);
 });
 
 test("Stash：顶层键的顺序、单引号字符串、日期只取年月日、版本，和用户的 .stoverride 一样的缩进", () => {
 	const all = lines(files.Stash);
 	assert.deepEqual(
 		all.filter(line => /^[a-z-]+:/.test(line)).map(line => line.split(":")[0]),
-		["name", "desc", "author", "homepage", "icon", "category", "date", "version", "http", "tiles", "script-providers"],
+		["name", "desc", "author", "homepage", "icon", "category", "date", "version", "arguments-version", "arguments", "http", "tiles", "script-providers"],
 	);
 	for (const key of ["name", "desc", "author", "homepage", "icon", "category", "date", "version"]) {
 		assert.match(all.find(line => line.startsWith(`${key}: `)), /^[a-z]+: '(?:[^']|'')*'$/, key);
 	}
+	assert.ok(all.includes(`icon: '${ICON}'`));
 	assert.ok(all.includes("date: '2026-11-05'"));
 	assert.ok(all.includes("version: '1.2.3'"));
 	assert.ok(all.includes("name: 'Siri 大模型'"));
 	assert.ok(all.includes("category: 'AI'"));
 	for (const line of all.filter(Boolean)) assert.equal(/^ */.exec(line)[0].length % 2, 0, `缩进不是两个空格的整数倍：${line}`);
-	assert.ok(!files.Stash.includes("模块参数") && !files.Stash.includes("插件参数"), "Stash 没有参数，说明里不提");
+	assert.ok(all.includes("arguments-version: 1"));
+	assert.ok(files.Stash.includes("覆写参数") && !files.Stash.includes("模块参数") && !files.Stash.includes("插件参数"), "Stash 的说明里用自己的叫法：覆写参数");
 });
 
 /** 把 http.script 里的每一项读成对象（只认本文件生成的那种写法：「    - match:」开头，后面是六个空格缩进的键值） */
@@ -184,7 +186,7 @@ test("Stash http：mitm 主机和 Surge 一致；script 每项的键和顺序同
 		assert.equal(Number(item.timeout), hook.timeout);
 		assert.deepEqual(
 			Object.keys(item),
-			["match", "name", "type", ...(hook.body ? ["require-body", "max-size"] : []), ...(hook.binary ? ["binary-mode"] : []), "timeout"],
+			["match", "name", "type", ...(hook.body ? ["require-body", "max-size"] : []), ...(hook.binary ? ["binary-mode"] : []), "timeout", "argument"],
 			"键的顺序",
 		);
 		assert.doesNotThrow(() => new RegExp(PATTERNS[name]));
@@ -202,14 +204,14 @@ test("Stash：script-providers 里有每个脚本和磁贴用到的名字，地�
 	const tile = block(files.Stash, "tiles");
 	assert.deepEqual(
 		tile.map(line => line.replace(/^ +(- )?/, "").split(":")[0]),
-		["name", "interval", "title", "content", "icon", "backgroundColor", "url"],
+		["name", "interval", "title", "content", "icon", "backgroundColor", "url", "argument"],
 	);
 	assert.ok(declared.has(tile[0].replace(/^ +- name: /, "")), "磁贴的名字要是 script-providers 里的键");
 	assert.ok(tile.includes("    interval: 600"));
 	assert.ok(tile.includes("    title: 'Siri 大模型'"));
 	assert.match(tile.find(line => line.includes("backgroundColor")), /: '#[0-9A-Fa-f]{6}'$/);
 	assert.ok(!/sparkle/i.test(tile.join("\n")), "不用四角星火花");
-	const url = /url: '([^']+)'/.exec(tile.at(-1))[1];
+	const url = /url: '([^']+)'/.exec(tile.find(line => line.startsWith("    url: ")))[1];
 	assert.equal(url, `https://${OAUTH_HOST}${ENTRY_PATH}`);
 	assert.ok(new RegExp(PATTERNS.web).test(url), "磁贴的地址会被设置面板脚本接住，直接跳到面板");
 	assert.ok(all.indexOf("tiles:") > all.indexOf("http:") && all.indexOf("script-providers:") > all.indexOf("tiles:"));
@@ -219,7 +221,7 @@ test("四个文件里的主机名一样、拦截地址都是 constants 里的那
 	const hostLists = {
 		Surge: /hostname = %APPEND% (.*)/.exec(files.Surge)[1],
 		Loon: section(files.Loon, "[MitM]")[0].slice("hostname = ".length),
-		"Quantumult X": section(files["Quantumult X"], "[mitm]")[0].slice("hostname = ".length),
+		"Quantumult X": lines(files["Quantumult X"]).find(line => line.startsWith("hostname = ")).slice("hostname = ".length),
 		Stash: HOSTS.join(", "),
 	};
 	for (const [app, list] of Object.entries(hostLists)) assert.equal(list, HOSTS.join(", "), app);
@@ -247,9 +249,30 @@ test("脚本路径：不给网址前缀就是文件名；前缀末尾有斜杠�
 	}
 });
 
-test("说明：Loon 提到插件参数和设置面板的入口，Stash 提到磁贴；都不再说 Surge 的面板", () => {
+test("图标：给了脚本前缀就写本仓库图标地址，没给就不写；Quantumult X 没有图标字段", () => {
+	const expected = { Surge: `#!icon = ${ICON}`, Loon: `#!icon=${ICON}`, Stash: `icon: '${ICON}'` };
+	const render = scriptBase => ({ Surge: renderModule({ version: "1", date: "d", scriptBase }), Loon: renderLoon({ date: "d", scriptBase }), Stash: renderStash({ version: "1", date: "d", scriptBase }) });
+	for (const scriptBase of [BASE, `${BASE}/`]) {
+		for (const [app, text] of Object.entries(render(scriptBase))) assert.ok(lines(text).includes(expected[app]), `${app} 前缀 ${scriptBase}`);
+	}
+	for (const scriptBase of ["", "https://raw.example.com/me/repo/main/scripts"]) {
+		for (const [app, text] of Object.entries(render(scriptBase))) assert.ok(!/^(#!icon|icon:)/m.test(text), `${app} 前缀「${scriptBase}」不写图标`);
+	}
+	assert.ok(!/icon/i.test(files["Quantumult X"]));
+});
+
+test("docs/icon.png：PNG 格式、正方形、带透明通道", () => {
+	const png = readFileSync(new URL("../docs/icon.png", import.meta.url));
+	assert.deepEqual([...png.subarray(0, 8)], [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+	const width = png.readUInt32BE(16);
+	assert.equal(png.readUInt32BE(20), width);
+	assert.ok(width >= 256);
+	assert.equal(png[25], 6, "颜色类型 6 是 RGBA");
+});
+
+test("说明：Loon 提到插件参数和设置面板的入口，Stash 提到覆写参数、设置面板的入口和磁贴；都不再说 Surge 的面板", () => {
 	const desc = text => lines(text).find(line => line.startsWith("#!desc") || line.startsWith("desc:"));
 	assert.ok(desc(files.Loon).includes("插件参数") && desc(files.Loon).includes("iOS 设置 > 千问 > 反馈与申诉"));
-	assert.ok(desc(files.Stash).includes("磁贴") && desc(files.Stash).includes("iOS 设置 > 千问 > 反馈与申诉"));
+	assert.ok(desc(files.Stash).includes("覆写参数") && desc(files.Stash).includes("磁贴") && desc(files.Stash).includes("iOS 设置 > 千问 > 反馈与申诉"));
 	for (const app of ["Loon", "Stash"]) assert.ok(!files[app].includes("Surge"), `${app} 的文件里不该出现 Surge`);
 });

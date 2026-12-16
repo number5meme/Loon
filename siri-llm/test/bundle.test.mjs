@@ -69,6 +69,22 @@ test("请求脚本（打包后）：完整走通一次 Siri 请求", async t => 
 	assert.equal(JSON.parse(surge.store.get("SiriLLM")).ok, 1);
 });
 
+test("请求脚本（打包后）：追问发往带会话号的地址，取回前文接着聊，响应沿用会话号、不再发 session.created", async t => {
+	const up = await startUpstream((_, res) => reply(res, openaiReply(`第${up.requests.length}次回答`)));
+	t.after(() => up.close());
+	const surge = createSurge();
+	const argument = argString({ Provider: "relay", RelayURL: `${up.url}/v1`, RelayModel: "m", RelayKey: "k" });
+	const first = parseFrames((await runBundle("SiriLLM.request.js", { surge, body: ask, argument })).response.body);
+	const session = first.find(f => f.event === "session.created").data["session.created"].id;
+	const url = `https://prod-yabuli.qianwen.com/v1/sessions/${session}/responses`;
+	const body = { ...siriBody([{ type: "text", text: "你是什么模型" }]), previous_choice_id: "choice_x" };
+	const next = parseFrames((await runBundle("SiriLLM.request.js", { surge, url, body, argument })).response.body);
+	assert.equal(next[0].event, "session.response.created");
+	assert.equal(next[0].data["session.response.created"].session_id, session);
+	assert.equal(joinDeltas(next).json.content, "第2次回答");
+	assert.deepEqual(up.requests[1].body.messages.slice(1), [{ role: "user", content: "你好" }, { role: "assistant", content: "第1次回答" }, { role: "user", content: "你是什么模型" }]);
+});
+
 test("请求脚本（打包后）：配置有问题时显示原因；看不懂的请求原样放行", async () => {
 	const surge = createSurge();
 	const out = await runBundle("SiriLLM.request.js", { surge, body: ask, argument: argString({ Provider: "claude" }) });
@@ -138,7 +154,7 @@ test("账号信息脚本（打包后）：账号名换成模型名和余额，id
 		headers: { authorization: `Bearer ${token}` },
 		argument: argString({ Provider: "deepseek", DeepSeekKey: "sk-ds-1234567890" }),
 	});
-	assert.deepEqual(JSON.parse(out.response.body), { id: "1793813883774883824", name: "deepseek-chat · ¥88.80" });
+	assert.deepEqual(JSON.parse(out.response.body), { id: "1793813883774883824", name: "deepseek-flash · ¥88.80" });
 });
 
 test("面板脚本（打包后）：自动刷新不发对话请求，点刷新才测试", async t => {
@@ -182,17 +198,14 @@ test("设置面板（打包后）：入口直接跳到面板页；页面脚本�
 	const [glassScript, script] = scriptsOf(page.response.body);
 	assert.ok(isAscii(glassScript) && isAscii(script), "打包后放进页面的脚本全是 ASCII");
 
-	// 压缩后的玻璃脚本在假浏览器里也能画
+	// 压缩后的主题脚本在假浏览器里能正常切换高斯模糊 / 简约主题并联动 Safari 顶栏颜色
 	const look = createGlassEnv();
 	look.run(glassScript);
-	look.runTimers(); // 脚本把建画布延后到定时器里
-	assert.equal(look.api().supported(), true);
-	look.el("card", [16, 100, 358, 300]);
-	look.mutate();
-	look.frame();
-	assert.equal(look.lensCanvases().length, 1);
-	assert.deepEqual(look.missing, []);
-	assert.ok(look.draws.every(draw => draw.unset.length === 0), "打包后着色器里声明的 uniform 还是都设了");
+	assert.equal(look.api().look().theme, "glass");
+	assert.deepEqual(look.themeColors(), ["#eef2f6", "#eef2f6", "#0f131a"]);
+	look.api().set({ theme: "minimal" });
+	assert.equal(look.documentElement.classList.contains("theme-minimal"), true);
+	assert.deepEqual(look.themeColors(), ["#f2f2f7", "#f2f2f7", "#000000"]);
 
 	// 页面脚本的请求交给打包后的面板脚本处理（走路由、令牌检查、跨站检查）
 	const transport = async (action, init) => {
