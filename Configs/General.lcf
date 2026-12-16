@@ -1,5 +1,4 @@
-# 基于 KeLee 魔改自用 - https://raw.githubusercontent.com/luestr/ProxyResource/main/Tool/Loon/Lcf/zh-CN/Loon_Beginner_Config_By_iKeLee.lcf
-# Date: 2026-12-08
+# Date: 2026-12-16
 
 [General]
 ip-mode = dual
@@ -9,24 +8,21 @@ dns-server = system,223.5.5.5,119.29.29.29
 sni-sniffing = true
 disable-stun = true
 dns-reject-mode = LoopbackIP
-domain-reject-mode = DNS
+domain-reject-mode = Request
 udp-fallback-mode = REJECT
 wifi-access-http-port = 7222
 wifi-access-socks5-port = 7221
 allow-wifi-access = true
 interface-mode = auto
 test-timeout = 5
-disconnect-on-policy-change = false
+disconnect-on-policy-change = true
 mitm-on-wifi-access = true
 internet-test-url = http://connectivitycheck.platform.hicloud.com/generate_204
 proxy-test-url = http://www.gstatic.com/generate_204
-resource-parser = https://raw.githubusercontent.com/sub-store-org/Sub-Store/release/sub-store-parser.loon.min.js
-ipasn-url = https://geodata.kelee.one/GeoLite2-ASN-P3TERX.mmdb
 skip-proxy = 192.168.0.0/16,10.0.0.0/8,172.16.0.0/12,localhost,*.local,e.crashlynatics.com
 bypass-tun = 10.0.0.0/8,100.64.0.0/10,127.0.0.0/8,169.254.0.0/16,172.16.0.0/12,192.0.0.0/24,192.0.2.0/24,192.88.99.0/24,192.168.0.0/16,198.51.100.0/24,203.0.113.0/24,224.0.0.0/4,255.255.255.255/32
 
 [Proxy]
-
 
 [Remote Proxy]
 
@@ -36,14 +32,10 @@ All = NameRegex,Local, FilterKey = "^(?=.*(.))(?!.*((?i)群|邀请|返利|循环
 [Proxy Group]
 Main = select,Auto,Manual,img-url = https://raw.githubusercontent.com/Orz-3/mini/master/Color/Global.png
 Manual = select,All,img-url = https://raw.githubusercontent.com/Orz-3/mini/master/Color/Manual.png
-Auto = fallback,VPS,interval = 300,max-timeout = 3000,img-url = https://raw.githubusercontent.com/Orz-3/mini/master/Color/Auto.png
-VPS = url-test,node,interval = 300,tolerance = 30,img-url = https://raw.githubusercontent.com/Orz-3/mini/master/Color/Urltest.png
+Auto = fallback,DMIT,interval = 300,max-timeout = 3000,img-url = https://raw.githubusercontent.com/Orz-3/mini/master/Color/Auto.png
+DMIT = url-test,DMIT,interval = 300,tolerance = 30,img-url = https://raw.githubusercontent.com/Orz-3/mini/master/Color/Urltest.png
 
 [Rule]
-# 当配置文件中没有任何有效策略组时，Loon将使用内置的PROXY策略组
-# 当配置文件中存在有效的策略组时，内置的PROXY策略组将不再允许被调用，仅可使用用户配置的策略组
-# 配置文件已自带远程GEOIP, cn, DIRECT规则，请勿在此添加
-# 请勿修改远程CN REGION规则的排序甚至删除
 FINAL,Main
 
 [Remote Rule]
@@ -72,6 +64,8 @@ https://kelee.one/Tool/Loon/Lpx/Block_HTTPDNS.lpx, pin=true, enabled=true
 # 自用
 https://raw.githubusercontent.com/number5meme/Loon/refs/heads/main/Plugin/N5M.lpx, policy=Main, pin=true, enabled=true
 https://raw.githubusercontent.com/number5meme/Loon/refs/heads/main/Plugin/N5M Extra.lpx, pin=true, enabled=true
+# Siri AI
+https://raw.githubusercontent.com/githubdulong/Script/master/BabyBackup/siri-llm/Siri.LLM.lpx, enabled=true
 # 墨鱼插件
 https://ddgksf2013.top/module/ScriptHub.Loon.plugin, enabled=true
 # 墨鱼去开屏2.0
@@ -79,7 +73,7 @@ http://script.hub/file/_start_/https://ddgksf2013.top/rewrite/StartUpAds.conf/_e
 # 墨鱼flightradar24
 http://script.hub/file/_start_/https://ddgksf2013.top/scripts/flightradar24.vip.js/_end_/flightradar24.vip.sgmodule?type=qx-rewrite&n=Flightradar24%E4%BC%9A%E5%91%98%E8%A7%A3%E9%94%81%40ddgksf2013+%E7%99%BB%E5%BD%95%E4%BD%BF%E7%94%A8%EF%BC%8C%E6%97%85%E8%A1%8C%E5%8A%A9%E6%89%8B&headers=User-Agent:surge&del=true&jqEnabled=true&icon=https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/29/24/44/292444b6-4ed2-3c7e-2c0a-850eebc0058c/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/100x100bb.jpg&target=loon-plugin&category=ddgksf2013, enabled=true
 # iRingo
-https://github.com/NSRingo/WeatherKit/releases/download/v4.0.0-beta4/iRingo.WeatherKit.lpx, enabled=true
+https://github.com/NSRingo/WeatherKit/releases/download/v4.0.0-beta5/iRingo.WeatherKit.lpx, enabled=true
 https://github.com/NSRingo/Maps/releases/latest/download/iRingo.Maps.plugin, enabled=true
 https://raw.githubusercontent.com/number5meme/Loon/main/NSRingo/LocationService/iRingo.LocationService.plugin, enabled=true
 # Talkatone
@@ -110,9 +104,10 @@ https://kelee.one/Tool/Loon/Lpx/Prevent_DNS_Leaks.lpx, policy=Main, enabled=true
 # 节点检测
 https://kelee.one/Tool/Loon/Lpx/Node_detection_tool.lpx, enabled=true
 # 工具
-https://kelee.one/Tool/Loon/Lpx/BoxJs.lpx, policy=Main, enabled=true
-https://kelee.one/Tool/Loon/Lpx/Sub-Store.lpx, policy=Main, enabled=true
-https://kelee.one/Tool/Loon/Lpx/Script-Hub.lpx, policy=Main, enabled=true
+https://raw.githubusercontent.com/sub-store-org/Sub-Store/master/config/Loon-parser.plugin, enabled=true
+https://raw.githubusercontent.com/chavyleung/scripts/master/box/rewrite/boxjs.rewrite.loon.plugin, policy=Main, enabled=true
+https://raw.githubusercontent.com/sub-store-org/Sub-Store/master/config/Loon.plugin, policy=Main, enabled=true
+https://raw.githubusercontent.com/Script-Hub-Org/Script-Hub/main/modules/script-hub.loon.plugin, policy=Main, enabled=true
 
 [Mitm]
 ca-p12 = 
