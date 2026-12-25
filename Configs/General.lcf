@@ -1,0 +1,106 @@
+# Date: 2026-12-25
+
+[General]
+ip-mode = dual
+ipv6-vif = auto
+doh-server = https://dns.alidns.com/dns-query,https://doh.pub/dns-query
+dns-server = system,223.5.5.5,119.29.29.29
+sni-sniffing = true
+disable-stun = true
+dns-reject-mode = LoopbackIP
+domain-reject-mode = Request
+udp-fallback-mode = REJECT
+wifi-access-http-port = 7222
+wifi-access-socks5-port = 7221
+allow-wifi-access = true
+interface-mode = auto
+test-timeout = 5
+disconnect-on-policy-change = true
+mitm-on-wifi-access = true
+internet-test-url = http://connectivitycheck.platform.hicloud.com/generate_204
+proxy-test-url = http://www.gstatic.com/generate_204
+skip-proxy = 192.168.0.0/16,10.0.0.0/8,172.16.0.0/12,localhost,*.local,e.crashlynatics.com
+bypass-tun = 10.0.0.0/8,100.64.0.0/10,127.0.0.0/8,169.254.0.0/16,172.16.0.0/12,192.0.0.0/24,192.0.2.0/24,192.88.99.0/24,192.168.0.0/16,198.51.100.0/24,203.0.113.0/24,224.0.0.0/4,255.255.255.255/32
+
+[Proxy]
+
+[Remote Proxy]
+
+[Remote Filter]
+All = NameRegex,Local, FilterKey = "^(?=.*(.))(?!.*((?i)群|邀请|返利|循环|官网|客服|网站|网址|获取|订阅|流量|到期|机场|下次|版本|官址|备用|过期|已用|联系|邮箱|工单|贩卖|通知|倒卖|防止|国内|地址|频道|无法|说明|使用|提示|特别|访问|支持|教程|关注|更新|作者|加入|超时|收藏|福利|邀请|好友|失联|(\b(USE|USED|TOTAL|EXPIRE|EMAIL|Panel|Channel|Author|Traffic)(\d+)?\b|(\d{4}-\d{2}-\d{2}|\dG)))).*$"
+
+[Proxy Group]
+Main = select,Auto,Manual,img-url = https://raw.githubusercontent.com/Orz-3/mini/master/Color/Global.png
+Manual = select,All,img-url = https://raw.githubusercontent.com/Orz-3/mini/master/Color/Manual.png
+Auto = fallback,DMIT,interval = 300,max-timeout = 3000,img-url = https://raw.githubusercontent.com/Orz-3/mini/master/Color/Auto.png
+DMIT = url-test,DMIT,interval = 300,tolerance = 30,img-url = https://raw.githubusercontent.com/Orz-3/mini/master/Color/Urltest.png
+
+[Rule]
+FINAL,Main
+
+[Remote Rule]
+# Direct
+https://raw.githubusercontent.com/number5meme/Loon/main/ios_rule_script/rule/Loon/ChinaMax/ChinaMax_Domain.list, policy=DIRECT, tag=ChinaMax_Domain, enabled=true
+https://raw.githubusercontent.com/number5meme/Loon/main/ios_rule_script/rule/Loon/ChinaMax/ChinaMax.list, policy=DIRECT, tag=ChinaMax, enabled=true
+# Proxy
+https://raw.githubusercontent.com/number5meme/Loon/main/ios_rule_script/rule/Loon/Proxy/Proxy_Domain.list, policy=Main, tag=Proxy_Domain, enabled=true
+https://raw.githubusercontent.com/number5meme/Loon/main/ios_rule_script/rule/Loon/Proxy/Proxy.list, policy=Main, tag=Proxy, enabled=true
+# LAN
+https://raw.githubusercontent.com/number5meme/Loon/refs/heads/main/Rule/LAN.lsr, policy=DIRECT, tag=LAN, enabled=true
+# GeoIP CN
+https://raw.githubusercontent.com/number5meme/Loon/refs/heads/main/Rule/CN.lsr, policy=DIRECT, tag=CN, enabled=true
+
+[Plugin]
+# 广告拦截
+https://raw.githubusercontent.com/number5meme/Loon/main/Plugin/Ad%20Block.lpx, pin=true, enabled=true
+# HTTPDNS拦截
+https://raw.githubusercontent.com/number5meme/Loon/main/Plugin/HTTPDNS%20Block.lpx, pin=true, enabled=true
+# N5M自定义
+https://raw.githubusercontent.com/number5meme/Loon/refs/heads/main/Plugin/N5M.lpx, policy=Main, pin=true, enabled=true
+https://raw.githubusercontent.com/number5meme/Loon/refs/heads/main/Plugin/N5M Extra.lpx, pin=true, enabled=true
+# LoonProbe
+https://raw.githubusercontent.com/number5meme/Loon/main/Plugin/LoonProbe/LoonProbe.lpx, enabled=true
+# Siri AI
+https://raw.githubusercontent.com/SirilLM/siri-llm/main/Siri.LLM.lpx, enabled=true
+# 墨鱼插件
+https://ddgksf2013.top/module/ScriptHub.Loon.plugin, enabled=true
+# 墨鱼去开屏2.0
+http://script.hub/file/_start_/https://ddgksf2013.top/rewrite/StartUpAds.conf/_end_/StartUpAds.sgmodule?type=qx-rewrite&n=%E5%A2%A8%E9%B1%BC%E5%8E%BB%E5%BC%80%E5%B1%8F2.0%E5%8E%BB%E5%B9%BF%E5%91%8A%40ddgksf2013+%E5%B7%B2%E6%8A%93%E5%8C%85400%E4%BD%99%E5%BA%94%E7%94%A8%E5%8E%BB%E5%BC%80%E5%B1%8F&headers=User-Agent:surge&del=true&jqEnabled=true&icon=https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/81/c6/0d/81c60d9a-26eb-b45d-41e7-77eba2e5c9e5/default-0-1x_U007epad-0-1-0-0-sRGB-85-220-0.png/120x120bb.jpg&target=loon-plugin&category=ddgksf2013, enabled=true
+# 墨鱼flightradar24
+http://script.hub/file/_start_/https://ddgksf2013.top/scripts/flightradar24.vip.js/_end_/flightradar24.vip.sgmodule?type=qx-rewrite&n=Flightradar24%E4%BC%9A%E5%91%98%E8%A7%A3%E9%94%81%40ddgksf2013+%E7%99%BB%E5%BD%95%E4%BD%BF%E7%94%A8%EF%BC%8C%E6%97%85%E8%A1%8C%E5%8A%A9%E6%89%8B&headers=User-Agent:surge&del=true&jqEnabled=true&icon=https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/29/24/44/292444b6-4ed2-3c7e-2c0a-850eebc0058c/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/100x100bb.jpg&target=loon-plugin&category=ddgksf2013, enabled=true
+# iRingo
+https://github.com/NSRingo/WeatherKit/releases/download/v4.0.0-beta5/iRingo.WeatherKit.lpx, enabled=true
+https://github.com/NSRingo/Maps/releases/latest/download/iRingo.Maps.plugin, enabled=true
+https://raw.githubusercontent.com/number5meme/Loon/main/NSRingo/LocationService/iRingo.LocationService.plugin, enabled=true
+# Talkatone
+https://raw.githubusercontent.com/number5meme/Loon/refs/heads/main/Plugin/Talkatone, policy=Main, enabled=true
+# kelee去广告
+https://hub.kelee.one/plugins/TXDocs_remove_ads.lpx, enabled=true
+https://hub.kelee.one/plugins/smzdm_remove_ads.lpx, enabled=true
+https://hub.kelee.one/plugins/FlyerTea_remove_ads.lpx, enabled=true
+https://hub.kelee.one/plugins/DragonRead_remove_ads.lpx, enabled=true
+https://hub.kelee.one/plugins/Bilibili_remove_ads.lpx, enabled=true
+https://hub.kelee.one/plugins/Reddit_remove_ads.lpx, enabled=true
+https://hub.kelee.one/plugins/LOL_Bible_remove_ads.lpx, enabled=true
+https://hub.kelee.one/plugins/RedPaper_remove_ads.lpx, enabled=true
+https://hub.kelee.one/plugins/XiaoHeiHe_remove_ads.lpx, enabled=true
+https://hub.kelee.one/plugins/Taobao_remove_ads.lpx, enabled=true
+https://hub.kelee.one/plugins/Umetrip_remove_ads.lpx, enabled=true
+https://hub.kelee.one/plugins/QQMusic_remove_ads.lpx, enabled=true
+https://hub.kelee.one/plugins/IThome_remove_ads.lpx, enabled=true
+https://hub.kelee.one/plugins/SevenCat_remove_ads.lpx, enabled=true
+https://hub.kelee.one/plugins/Daily_remove_ads.lpx, enabled=true
+# 节点IP质量检测
+https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/loon/ipquality-web-test/ipquality-web-test.lpx, enabled=true
+# 节点质量查询
+https://raw.githubusercontent.com/Roddy-D/Loon_plugins/refs/heads/main/plugin/iptest.lpx, enabled=true
+# 工具集合
+https://raw.githubusercontent.com/sub-store-org/Sub-Store/master/config/Loon-parser.plugin, enabled=true
+https://raw.githubusercontent.com/chavyleung/scripts/master/box/rewrite/boxjs.rewrite.loon.plugin, policy=Main, enabled=true
+https://raw.githubusercontent.com/sub-store-org/Sub-Store/master/config/Loon.plugin, policy=Main, enabled=true
+https://raw.githubusercontent.com/Script-Hub-Org/Script-Hub/main/modules/script-hub.loon.plugin, policy=Main, enabled=true
+
+[Mitm]
+ca-p12 = 
+ca-passphrase = 
+skip-server-cert-verify = false

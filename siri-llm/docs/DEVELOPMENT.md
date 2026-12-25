@@ -1,0 +1,128 @@
+# 开发说明
+
+<p align="center"><strong>简体中文</strong> · <a href="DEVELOPMENT.en.md">English</a></p>
+
+## 命令和目录
+
+```bash
+npm test                         # 全部测试（不会访问外网）
+npm run build                    # 打包脚本并生成五个工具的配置
+npm run dev                      # 在电脑上预览设置面板
+```
+
+`npm run dev` 之后打开 <http://localhost:5191/>（需要 Node 22.2 以上）。它把浏览器的请求交给真正的 `src/web.mjs`，模型、画图、模型列表、余额由一个本地的假服务代答，所以「测试」「选择」「画一张试试」都有结果；数据只存在内存里。看手机上的效果，把浏览器窗口调成手机宽度即可。改了 `src/web-style.mjs` 里的样式或 `src/web-glass.mjs` 里的主题脚本，刷新页面就能看到，不用重启（改 `src/web-client.mjs` 要重启）。
+
+对照真实抓包样本（前三个指向抓到的 SSE 响应文件，视觉智能的是整段 HAR；没设置时对应的测试会跳过）：
+
+```bash
+SIRI_SAMPLE=/路径/文字回答样本 SIRI_IMAGE_SAMPLE=/路径/画图回答样本 SIRI_COMPOSE_SAMPLE=/路径/创作回答样本 SIRI_VISION_HAR=/路径/视觉智能的抓包.har npm test
+```
+
+在电脑上用打包好的脚本真实调用一次，不用等手机上的 Siri（会依次演示对话、账号名、面板，生成了图片的话还会把图取回来存到临时目录，打开联网搜索的话会列出来源）：
+
+```bash
+E2E_PROVIDER=deepseek E2E_KEY=你的密钥 node e2e.mjs
+E2E_PROVIDER=deepseek E2E_KEY=对话密钥 E2E_IMAGE_PROVIDER=openai E2E_IMAGE_KEY=画图密钥 node e2e.mjs "画一只小企鹅"
+E2E_PROVIDER=deepseek E2E_KEY=你的密钥 E2E_WEB_SEARCH=1 node e2e.mjs "今天有什么科技新闻"
+```
+
+目录：
+
+```
+src/main.mjs         对话脚本：解析 Siri 请求 → 问模型 → （画图）→ 生成 Siri 响应
+src/account.mjs      账号信息脚本：生成账号名
+src/serve-image.mjs  本地图片脚本：返回存好的图片
+src/panel.mjs        Surge 面板脚本
+src/notify.mjs       发通知（$notification，Quantumult X 用 $notify；发不出去也不影响脚本）
+src/web.mjs          设置面板脚本：路由、入口跳转、令牌和跨站检查
+src/web-api.mjs      设置面板的后端接口（状态、保存、测试、模型列表、画图测试、余额……）
+src/web-auth.mjs     设置面板的访问令牌
+src/web-page.mjs     设置面板的页面外壳、响应头（内容安全策略）、提示页
+src/web-client.mjs   设置面板的网页端程序（在手机浏览器里运行；页面直接用它的源码）
+src/web-glass.mjs    设置面板的主题切换和 Safari 顶栏颜色（在手机浏览器里运行；页面直接用它的源码）
+src/web-style.mjs    设置面板的样式（高斯模糊 / 简约两套主题，手机底部标签栏 / 宽屏侧栏）
+src/web-icon.mjs     设置面板的应用图标（浅色 / 深色两张，data URI）
+src/settings.mjs     面板里保存的设置，和模块参数合并
+src/settings-rules.mjs  面板提交的值的校验规则（每个模块参数一条）
+src/models.mjs       向服务商要模型列表（并提取接口返回的思考能力元数据）
+src/thinking.mjs     各主流对话与绘图模型的官方思考档位清单、API 能力解析与按协议映射请求体（未知模型在面板里切换为手填输入框）
+src/test-model.mjs   测试模型（Surge 面板和设置面板共用）
+src/now.mjs          「当前时间」说明
+src/compose.mjs      创作（写作工具里的「撰写」）：内置提示词、输出格式、把回答拆成正文和三条建议
+src/vision.mjs       视觉智能（相机识图）：内置提示词、不能识图时的说明、标题
+src/features.mjs     接管项：按 User-Agent 认出是哪个功能发的请求、各自的开关和说明
+src/headers.mjs      读请求头（名字不分大小写）
+src/config.mjs       参数解析与校验
+src/providers.mjs    服务商表（想再兼容一家，在这里加一行；`textOnly` 标出不能识图的型号，`body` 是对话请求里固定带的参数，`serverTools` 是服务商自己执行的工具，用户打开 `WebSearch` 才带上）
+src/custom.mjs       自定义服务商：设置项的名字、接口格式和模板、请求头 / 请求体参数的校验、整理成配置
+src/urls.mjs         服务商地址的整理（自动补 /v1、Azure 的资源地址和 api-version、认 Google 的地址）
+src/llm.mjs          构造请求、解析 OpenAI（对话、Responses）/ Claude / Gemini 原生四种格式的返回（含工具调用和网址引用）、请求被对方断开、上游回 503 时重发一次（fetchWithRetry）
+src/image.mjs        画图工具、画图接口（Google 地址走 Gemini 原生 :generateContent，其余是 /images/generations）、把图片存到本地；生成加下载共用一份时间额度
+src/image-tasks.mjs  可选的异步绘图（目前是 Sub2API）：提交一次、限时轮询、按服务商和地址保存最近 5 条任务、取回结果；不保存密钥、提示词和签名链接
+src/balance.mjs      余额查询（带缓存）
+src/siri.mjs         Siri（千问协议）的请求解析与响应事件生成（文字、画图、来源卡片）
+src/state.mjs        请求结果和请求记录、余额缓存、本地图片的持久化
+src/session.mjs      追问的前文：回答后存下对话，追问时按会话号取回
+src/bytes.mjs        base64（解码不复制长字符串，省手机内存）与图片格式 / 尺寸识别
+src/budget.mjs       一次问话里共用的时间额度
+src/log.mjs          不带 emoji 的日志；脚本结束时交出结果（Quantumult X、Stash 的格式不同）
+src/platform.mjs     当前是哪个代理工具，及报错里对应的说法
+src/forward.mjs      Quantumult X 的「原样放行」：脚本重发原请求
+src/constants.mjs    要拦截的主机名与 pattern
+src/arguments.mjs    模块参数表（各工具的配置文件由它生成）
+src/module.mjs       生成五个配置：.sgmodule（Surge）、.lpx（Loon）、.quanx.conf（Quantumult X，给远程重写用，不带段头）、.stoverride（Stash）、.shadowrocket.sgmodule（Shadowrocket，没有 [Panel] 和参数，脚本用 WebView 引擎）
+src/deps.mjs         统一从 util 取用工具；补上 Loon / Stash / Shadowrocket 删存储、Quantumult X 取二进制、Stash 发请求
+src/request.entry.mjs  esbuild 入口：打包成 dist/SiriLLM.request.js（对话脚本）
+src/account.entry.mjs  esbuild 入口：打包成 dist/SiriLLM.account.js（账号信息脚本）
+src/image.entry.mjs    esbuild 入口：打包成 dist/SiriLLM.image.js（本地图片脚本）
+src/panel.entry.mjs    esbuild 入口：打包成 dist/SiriLLM.panel.js（Surge 面板脚本）
+src/web.entry.mjs      esbuild 入口：打包成 dist/SiriLLM.web.js（设置面板脚本）
+dev/panel-server.mjs 在电脑上预览设置面板（npm run dev）
+test/fake-dom.mjs、test/panel-harness.mjs  在 Node 里运行设置面板网页端程序的假浏览器和测试台
+test/glass-env.mjs   主题脚本的假浏览器（假 localStorage、matchMedia、theme-color 标签、滚动事件）和假的 siriGlass
+test/platform-env.mjs  Loon / Quantumult X / Stash / Shadowrocket 的假运行环境（Surge 的是 surge-env.mjs）
+test/platforms.test.mjs  五个配置文件的写法和互相一致；platform-runtime.test.mjs 在四个假环境里跑打包后的脚本
+test/stash-arguments.test.mjs  按官方文档核对 Stash 覆写参数的声明和代入；yaml-subset.mjs 是配套的严格 YAML 解析器
+```
+
+- 为什么不用 util 的包入口：它在加载时会解析整个 `$argument`，日志开到 `DEBUG` 会把密钥打出来，它的 `qs.parse` 还会截断含 `=` 的值、遇到单独的 `%` 直接抛错。所以参数由 `src/config.mjs` 自己解析，只按需引入 util 的具体模块，见 `src/deps.mjs`。
+- 测试跑的是最终打包出来的脚本：放进一个只有 Surge（或 Loon / Quantumult X / Stash / Shadowrocket）全局变量的沙盒里，没有 Node 的 `require` / `process`。打包结果必须是纯 ASCII，所以源码里正则里的中文要写成 Unicode 转义。
+- 五个工具的差别只在三处：配置文件的写法（`src/module.mjs`）、脚本交出结果的方式（`src/log.mjs` 的 `complete`）、存储删除、二进制请求和 Stash 的请求体（`src/deps.mjs`）。本地回复统一写成 Surge 的 `{response:{…}}`，放行统一写成 `{}`，由 `complete` 转成各工具认的格式。
+- 模块参数、`argument=`、代码三处都由 `src/arguments.mjs` 保持一致，测试会检查。设置面板能保存的项也必须和模块参数一一对应（`src/settings-rules.mjs`），少一项、多一项都会让测试失败。
+- Stash 的覆写参数（`arguments`）同样由参数表生成：只有 `1` / `0` 的做成 `switch`，有固定选项的做成 `select`，其余是 `input`。Stash 脚本的 `argument` 是字符串，所以每个脚本和磁贴写成 `{"名称":${args.名称|json},…}`，Stash 代入后脚本拿到一段 JSON 文本，`parseArgument` 解开它（开关的 `true` / `false` 变成 `1` / `0`）。万一 Stash 没有代入（模板原样留在 `$argument` 里），`parseArgument` 解析出来是空，设置面板里存的设置照常生效。
+- 设置面板的网页端程序（`src/web-client.mjs`）是一个自给自足的函数，页面把它的源码原样放进 `<script>`。测试在隔离的沙盒里用假浏览器运行它（也运行打包压缩后的版本），所以它引用了模块里的任何变量都会当场失败；同时检查它不使用 `innerHTML` 之类会把文字当成网页代码的接口。
+- 主题脚本（`src/web-glass.mjs`）同样是自给自足的函数，页面把它放在网页端程序前面运行。它管三件事：主题（高斯模糊 / 简约，存在 `localStorage` 的 `siri-llm-look` 里，简约时给 `<html>` 加 `theme-minimal` 类）、滚动状态（滚过一点就给 `<html>` 加 `scrolled` 类，顶栏据此从透明变成磨砂）、把 `theme-color` 元标签改成当前主题和浅 / 深色对应的颜色（iOS Safari 的顶栏靠它）。它还向网页端程序暴露全局的 `siriGlass`（`look` / `set` / `reset` / `subscribe`）。磨砂和背景动效都是纯 CSS（`src/web-style.mjs`），没有 WebGL；颜色变量改了，`test/web-style.test.mjs` 会重新核对文字对比度。样子要在真浏览器里看：`npm run dev` 打开面板，调窗口尺寸、切浅色 / 深色、切主题。
+- 本地图片：Surge 单个存储值最大 4MB，所以按每块 3,000,000 个 base64 字符拆开存（`SiriLLMImage_<id>`、`SiriLLMImage_<id>_<序号>`，第一块带 `parts`）。单张最多 4 块（9 MB），所有图合计最多 6 块；只有一块的图和旧格式相同。
+- 追问：Siri 接着问时发往 `/v1/sessions/<会话号>/responses`（抓包确认），请求里只有新的一句话和 `previous_choice_id`；这个地址不拦的话，请求会原样发给千问，千问返回 `session not exist or expired`，Siri 显示「无法从千问获得回答」。前文存在 `SiriLLMSessions`（`src/session.mjs`），整块读写，所以有条数、字数、段数和时间的上限。照片跟着存：视觉智能的追问请求里没有照片（抓包确认），不存的话模型只看到一句说明，会答「没收到图片」。各段对话的照片合计不超过 `KEEP_PHOTO_CHARS`（240 万个 base64 字符，给 Surge 单个存储值 4MB 的上限留足余量），超出的从最早的开始换成一句说明；整块写不进去时去掉照片再存一次；模型不能识图时不存。追问的响应沿用地址里的会话号，开头不发 `session.created`：这一点是照首次回答推的，没抓到千问对追问的真实响应，只有 @Rabbit-Spec 在 iOS 和 Mac 上测试过这种写法。要对照，在设置里关掉「Siri 对话」接管，让千问真的答一次首问和一次追问，抓下来看。
+- 断流重发：连接被复用时，如果对方已经把它关掉，会报 `EOF`、`Connection reset by peer` 之类的错，原样重发一次通常就通（`src/llm.mjs` 的 `fetchWithRetry`，对话、画图、下载都走它）。只认这类错误：超时、DNS、证书不重发；剩下的时间不到 10 秒也不重发。不加 `Connection: close`，HTTP/2 不允许这个头。
+- 上游忙：抓包里 Gemini 回过一次 503（`UNAVAILABLE`，「This model is currently experiencing high demand」）。`fetchWithRetry` 对 503 隔 1 秒（util 的 `wait`，Surge 手册确认脚本支持 `setTimeout`）再发一次，同样只一次、剩不到 10 秒不发，重发的超时是剩下的秒数减去等的 1 秒。只认 503：429（限流）、502 / 504（网关）、529（Claude 过载）不重发，要加再说。日志里会有「上游回 503（太忙），1 秒后重发一次」。
+- 联网搜索：由 `resolveServerTools`（`src/providers.mjs`）统一按服务商/接口格式决定服务端搜索工具与互斥策略——`deepseek-flash` 带 `DEEPSEEK_WEB_TOOLS`（互斥）、`responses`（含内置 OpenAI / Grok）带 `RESPONSES_WEB_TOOLS`（可与画图共存）、`gemini`（内置 Gemini 原生 `:generateContent`）带 `GEMINI_WEB_TOOLS`（互斥）、`anthropic` 带 `ANTHROPIC_WEB_TOOLS`（Claude 可与画图共存；Gemini 经兼容中转映射 Google Search 时互斥）。`extractAnnotations`（`src/llm.mjs`）统一解析各家引用（含 Gemini `groundingMetadata.groundingChunks`、xAI 顶层 `citations` 与 Anthropic `web_search_tool_result`），`createSiriResponse` 在 `text.value.done` 和 `content[].done` 之间补发 `text.annotations[].added`。`see`（视觉智能）与 `testModel` 均复用 `serverTools`，方便相机识图联网并出来源卡片。
+- 联网和画图互斥策略：DeepSeek 官方页的错误表写着 `other tools cannot be used together with deepseek_web_search, …`，Gemini 原生及经兼容中转走 Google Search grounding 时同样不能在同一次请求里混发客户端工具，因此这类 `exclusive: true` 场景在 `resolveConfig` 里保留 `image` 并标记 `toolsExclusive: true`，由 `converse` 在首轮同时把 `generate_image` 与轻量的 `search_web`（`SEARCH_TOOL`）两个客户端工具交给模型自主判断，不做硬编码词表校验：调用 `generate_image` 直接画图/改图，调用 `search_web` 再改发服务端联网搜索并返回来源卡片，普通问答首轮直接返回；Responses 格式与 Claude 模型下两者仍同请求共存。DeepSeek 的情况更细：[@TFOjojo](https://github.com/TFOjojo) 用真实密钥试过，关闭思考时联网工具加一个客户端函数工具回 400（`client tools can only be used together with deepseek_web_search in thinking mode`），开思考回 200。预设一直带 `thinking: disabled`（`src/providers.mjs`），没有改成开思考：官方文档写开思考后联网变成「深度思考搜索」（回答前最多约 20 次工具调用），而且请求带 `tools` 时要把之前每一轮的 `reasoning_content` 传回去，否则回 400；模块的对话历史里没有存这个字段，第二轮预计 400，没有验证。要同请求混用，需先存 `reasoning_content`，再用真实密钥核对第二轮。
+- 工具被拒时一级一级退：`askModel`（`src/main.mjs`）按「联网 + 画图 → 只留画图 → 都不带」重试，所以联网工具被拒不会连带关掉画图。`toolsRejected` 也认 `web search`：Claude 的文档写明，管理员关了联网搜索时，带这个工具的请求回 400 `invalid_request_error`，说明里只有 web search is not enabled，没有「tool」。
+- 画图的默认参数：`gpt-image*` 在非 Google 地址默认带 `output_format: jpeg`。官方 OpenAI 的预设自带；中转和自定义服务商是默认值，记在 `image.optionalExtra`（`imageExtra`，`src/config.mjs`），`generateImage` 遇到 400 / 422 时去掉它重试一次，没有这个默认值时能用的中转照旧能用。
+- 改图与连续改图：`generate_image` 多一个可选参数 `use_input_images`（不进 `required`，不会传的模型也能用）。原图取自对话里最近一条带照片或已生成图片引用（`image_ref`）的消息，最多 4 张（`sourceImages`）；画图成功后会在 assistant 会话记录里附带轻量的 `{ type: "image_ref", id, mime }`（指向本地 `SiriLLMImage_<id>`，不重复占 `SiriLLMSessions` 配额，发给对话模型前会被过滤掉），追问改图时按 id 读回原图，已被淘汰的引用自动跳过。与 `ImageEditURL` 匹配的中转或自定义绘图地址使用 OpenAI JSON 改图。默认只有 Gemini（`inlineData`）、ChatGPT 和 Grok（JSON 版 `/images/edits`；xAI 单图用 `image`，多图用 `images`）的官方地址能改图（`canEditImages`，要和 `buildImageRequest` 的分支一起改）。别的地址：模型明确要改图（`use_input_images: true`）时报错；只是消息里带着照片、模型没传这个参数时照旧按文字画图，免得以前能画的中转变成失败。`buildImageRequest` 要放在 `requestImage` 的 `try` 外面，否则「不支持改图」会被包成「连不上画图服务」；`optionalExtra` 的重试也要带上 `images`。OpenAI 和 xAI 的写法对照官方接口文档（OpenAI 规范里 `/images/edits` 的 `application/json` 变体、xAI 的图片编辑文档），用本地假上游测过，没用真实密钥试过；Gemini 由 PR 作者用真实密钥试过。
+- Quantumult X 的请求超时：官方 `sample.conf` 写明 `$task.fetch` 默认 10 秒超时，文档没有给调大的办法。util 的 `fetch` 把 `Timeout` 换算成毫秒放进请求对象的 `timeout` 字段，并另设定时器兜底；QX 认不认这个字段没验证过，所以 `Timeout` 在 QX 上只确定能缩短。下载图片的二进制请求（`src/deps.mjs`）不带这个字段。要验证：QX 里用一个答得超过 10 秒的模型，`Timeout` 设 60，看是不是 10 秒左右断开，断开时报「连不上模型服务」。
+- Stash 的请求体：Stash 的 `$httpClient` 收到字符串请求体时一律用 `Transfer-Encoding: chunked`，写了 `Content-Length` 也一样；只认 `Content-Length` 的网关（如 Python BaseHTTP）会回空 400。请求体传 `Uint8Array` 时 Stash 才按固定长度发，所以 `src/deps.mjs` 的 `stashRequest` 把请求体按 UTF-8 编码成 `Uint8Array`，并按字节数写 `Content-Length`。util 的 `fetch` 会去掉这个头、交给底层计算，所以 Stash 的请求直接调 `$httpClient`，不经过 util；其他平台仍走 util。[@qljsyph](https://github.com/qljsyph) 在 Stash 真机上连公司部署的 DeepSeek 验证过。
+- Shadowrocket：没有官方的模块文档。WebView 引擎来自官方更新日志（2.2.78「添加 WebView 脚本引擎支持」），写法参照 [@lijedi](https://github.com/lijedi) 在真机上跑通的手动配置（http-request、WebView 引擎、读请求体）；紧凑写法和 `requires-body=true` 来自 [@leozvc](https://github.com/leozvc) 的提交，没有对照官方文档。画图要脚本提前返回二进制响应，官方更新日志里这项修复在 2.2.83 测试版。util 在小火箭上删不掉存储（`removeItem` 返回 `false`），所以 `src/deps.mjs` 写空串；`policy` 由 util 写成 `X-Surge-Proxy` 请求头，没有去掉，小火箭认不认没查到。[@find-deer-by-dust](https://github.com/find-deer-by-dust) 在 2.2.93、iOS 27.3 上实测过对话、写作工具、视觉智能、账号名和画图（见[使用说明](USAGE.md)的已知限制）；更新模块后不再接管时，重新创建 HTTPS 解密证书即可恢复。要验证：设一次 `Policy`。
+- README 致谢的头像墙（`README.md` 和 `README.en.md` 各一份，顺序和各自的致谢列表一致）：写法和 openclaw 的贡献者墙一样，是没有样式的 `<a><img></a>`，圆角是 GitHub 渲染出来的。不用 contrib.rocks 这类按提交记录取人的图：贡献者的改动是我们收下后整份提交的，仓库的贡献者名单里只有提交的人。加一个人：两份都复制一条，换掉登录名；头像地址里的编号取自 `https://api.github.com/users/<登录名>` 返回的 `id`；`s=96` 给高分屏用，显示宽度仍是 48。
+
+## 自己托管脚本
+
+模块里脚本的位置由构建时的环境变量 `SCRIPT_BASE` 决定。
+
+- 设了网址前缀：script-path 是完整网址，装的时候各工具自动下载脚本。放到自己的 GitHub 仓库时这样构建，再用配置文件的 raw 链接安装：
+
+  ```bash
+  SCRIPT_BASE=https://raw.githubusercontent.com/你的用户名/仓库名/main/dist npm run build
+  ```
+
+- 没设：script-path 是相对路径。把 `Siri.LLM.sgmodule` 和 `dist` 里的五个 `.js` 文件放进 Surge 的配置目录（同一层）。只有 Surge 能这样用，其余工具的脚本必须是网址。
+
+配置里的图标固定用 `src/module.mjs` 里的 `ICON`，也就是仓库的 `icons/siri-llm.png`（Surge、Loon、Stash、Shadowrocket 有图标字段，Quantumult X 没有）。前缀不以 `/dist` 结尾、或没设，就不写图标。
+
+仓库里提交的五个配置文件是用 `SCRIPT_BASE=https://raw.githubusercontent.com/SirilLM/siri-llm/main/dist` 构建的。改了代码重新构建、提交前要带上同样的 `SCRIPT_BASE`，否则配置会退回相对路径，从 raw 链接就装不了了。
+
+## 没做的想法
+
+- 绘图的额外请求参数：目前已对中转与自定义服务商的 `gpt-image*` 自动带 `output_format: "jpeg"`；其余自定义参数可后续加设置框。
+- 超过上限时转成 JPEG：用 WebView 里的画布重新编码。画布在 Surge 的 WebView 里能不能用，还没验证。

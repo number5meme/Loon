@@ -1,0 +1,136 @@
+#!name = HTTPDNS Block
+#!desc = 拦截常见 HTTPDNS，解析回到 Loon
+#!date = 2026-12-25
+#!homepage = https://github.com/number5meme/Loon
+#!author = number5meme[https://github.com/number5meme]
+#!icon = https://raw.githubusercontent.com/Orz-3/mini/master/Color/Vpn.png
+
+[Rule]
+# 阿里云 HTTPDNS
+# https://help.aliyun.com/zh/document_detail/2868006.html
+DOMAIN-SUFFIX,httpdns.aliyuncs.com,REJECT
+DOMAIN,httpdns.alicdn.com,REJECT
+DOMAIN,httpdns-api.aliyuncs.com,REJECT
+DOMAIN,httpdns-sc.aliyuncs.com,REJECT
+DOMAIN,httpdns.danuoyi.tbcache.com,REJECT
+
+# 百度
+DOMAIN,httpdns.baidu.com,REJECT
+DOMAIN,httpsdns.baidu.com,REJECT
+DOMAIN,httpdns.bcelive.com,REJECT
+DOMAIN,httpdns.baidubce.com,REJECT
+DOMAIN,httpdns.n.shifen.com,REJECT
+
+# 爱奇艺
+DOMAIN,dns.iqiyi.com,REJECT
+DOMAIN,doh.iqiyi.com,REJECT
+DOMAIN,dns.qiyipic.iqiyi.com,REJECT
+DOMAIN,doh.ptqy.gitv.tv,REJECT
+
+# 微信
+DOMAIN,dns.weixin.qq.com,REJECT
+DOMAIN,dns.weixin.qq.com.cn,REJECT
+DOMAIN,aedns.weixin.qq.com,REJECT
+
+# 酷狗音乐
+DOMAIN,httpdns.kg.qq.com,REJECT
+
+# 华为
+DOMAIN,httpdns-browser.platform.dbankcloud.cn,REJECT
+DOMAIN,httpdns.huaweicloud.com,REJECT
+DOMAIN,httpdns.c.cdnhwc2.com,REJECT
+DOMAIN,httpdns.platform.dbankcloud.cn,REJECT
+DOMAIN,httpdns.platform.dbankcloud.com,REJECT
+DOMAIN,httpdns1.cc.cdnhwc5.com,REJECT
+
+# 小米
+DOMAIN,httpdns.browser.miui.com,REJECT
+DOMAIN,resolver.msg.xiaomi.net,REJECT
+
+# OPPO
+DOMAIN,httpdns.ocloud.heytapmobi.com,REJECT
+DOMAIN,httpdns.push.heytapmobi.com,REJECT
+DOMAIN,httpdns.push.oppomobile.com,REJECT
+DOMAIN,httpdns.ocloud.oppomobile.com,REJECT
+
+# 网易
+DOMAIN,httpdns.music.163.com,REJECT
+DOMAIN,httpdns.n.netease.com,REJECT
+DOMAIN,httpdns-sdk.n.netease.com,REJECT
+DOMAIN,httpdns.yunxindns.com,REJECT
+DOMAIN,lofter.httpdns.c.163.com,REJECT
+DOMAIN,music.httpdns.c.163.com,REJECT
+
+# 快手
+DOMAIN,httpdns.kwd.inkuai.com,REJECT
+DOMAIN,kuaishou.httpdns.pro,REJECT
+
+# 美团
+DOMAIN,httpdns.meituan.com,REJECT
+DOMAIN,httpdnsmultiapi.meituan.com,REJECT
+DOMAIN,httpdnsmultiapivip.meituan.com,REJECT
+
+# 哔哩哔哩
+DOMAIN,httpdns.bilivideo.com,REJECT
+
+# 作业帮
+DOMAIN,httpdns.zybang.com,REJECT
+
+# CalorieTech
+DOMAIN,httpdns.calorietech.com,REJECT
+
+# 陌陌
+DOMAIN,httpdns.immomo.com,REJECT
+
+# YY
+DOMAIN,yyapp-httpdns.gslb.yy.com,REJECT
+DOMAIN,union-httpdns.gslb.yy.com,REJECT
+DOMAIN,yuyin-httpdns.gslb.yy.com,REJECT
+DOMAIN,httpdns-v6.gslb.yy.com,REJECT
+
+# 京东
+DOMAIN,dns.jd.com,REJECT
+
+# 微博
+DOMAIN,dns.weibo.cn,REJECT
+
+# 金山云
+DOMAIN,hdns.ksyun.com,REJECT
+
+# 斗鱼
+DOMAIN,dotserver.douyucdn.cn,REJECT
+
+# 阿里云官方启动接入点（中国内地及海外，单地址；2026-12-25 核对）
+# https://help.aliyun.com/zh/document_detail/2868006.html
+IP-CIDR,203.107.1.1/32,REJECT,no-resolve
+IP-CIDR,203.107.1.97/32,REJECT,no-resolve
+IP-CIDR,203.107.1.100/32,REJECT,no-resolve
+IP-CIDR,203.119.238.240/32,REJECT,no-resolve
+IP-CIDR,106.11.25.239/32,REJECT,no-resolve
+IP-CIDR,59.82.99.47/32,REJECT,no-resolve
+IP-CIDR,47.56.234.194/32,REJECT,no-resolve
+IP-CIDR,47.56.119.115/32,REJECT,no-resolve
+IP-CIDR,161.117.200.122/32,REJECT,no-resolve
+IP-CIDR,47.74.222.190/32,REJECT,no-resolve
+IP-CIDR,47.246.131.175/32,REJECT,no-resolve
+IP-CIDR,47.246.131.141/32,REJECT,no-resolve
+IP-CIDR,47.89.80.182/32,REJECT,no-resolve
+IP-CIDR,47.246.146.77/32,REJECT,no-resolve
+IP-CIDR6,2401:b180:7001::31d/128,REJECT,no-resolve
+IP-CIDR6,2408:4003:1f40::30a/128,REJECT,no-resolve
+IP-CIDR6,2401:b180:2000:20::10/128,REJECT,no-resolve
+IP-CIDR6,2401:b180:2000:30::1c/128,REJECT,no-resolve
+IP-CIDR6,240b:4000:f10::178/128,REJECT,no-resolve
+IP-CIDR6,240b:4000:f10::188/128,REJECT,no-resolve
+IP-CIDR6,2404:2280:4000::2bb/128,REJECT,no-resolve
+IP-CIDR6,2404:2280:4000::23e/128,REJECT,no-resolve
+IP-CIDR6,2404:2280:3000::176/128,REJECT,no-resolve
+IP-CIDR6,2404:2280:3000::188/128,REJECT,no-resolve
+
+# 腾讯云官方 HTTP/HTTPS 解析入口
+# https://cloud.tencent.com/document/product/379/95497
+# https://cloud.tencent.com/document/product/379/95498
+IP-CIDR,119.29.29.98/32,REJECT,no-resolve
+IP-CIDR,119.29.29.99/32,REJECT,no-resolve
+# 备用 IP（https://cloud.tencent.com/document/product/379/111009）
+IP-CIDR,119.28.28.98/32,REJECT,no-resolve

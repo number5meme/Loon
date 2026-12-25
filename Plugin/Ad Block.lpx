@@ -1,0 +1,234 @@
+#!name = Ad Block
+#!desc = 拦截常见广告的专用域名
+#!date = 2026-12-25
+#!homepage = https://github.com/number5meme/Loon
+#!author = number5meme[https://github.com/number5meme]
+#!icon = https://raw.githubusercontent.com/Orz-3/mini/master/Color/Adblock.png
+
+[Rule]
+# Google Ads
+# https://developers.google.com/tag-platform/security/guides/csp
+DOMAIN-SUFFIX,doubleclick.net,REJECT
+DOMAIN-SUFFIX,doubleclick-cn.net,REJECT
+DOMAIN-SUFFIX,googlesyndication.com,REJECT
+DOMAIN-SUFFIX,googlesyndication-cn.com,REJECT
+DOMAIN-SUFFIX,googleadservices.com,REJECT
+
+# Amazon Ads
+DOMAIN-SUFFIX,amazon-adsystem.com,REJECT
+
+# 字节跳动（穿山甲）
+DOMAIN-SUFFIX,pangle.io,REJECT
+DOMAIN-SUFFIX,byteadverts.com,REJECT
+DOMAIN,lf-ad-ies.bytecdn.cn,REJECT
+
+# 腾讯广告
+DOMAIN-SUFFIX,gdt.qq.com,REJECT
+DOMAIN-SUFFIX,gdtimg.com,REJECT
+DOMAIN-SUFFIX,ugdtimg.com,REJECT
+DOMAIN,ads.privacy.qq.com,REJECT
+DOMAIN,pgdt.gtimg.cn,REJECT
+DOMAIN,sdk.e.qq.com,REJECT
+DOMAIN,tangram.e.qq.com,REJECT
+
+# 腾讯音乐
+DOMAIN,tmead.y.qq.com,REJECT
+DOMAIN,tmeadbak.y.qq.com,REJECT
+DOMAIN,tmeadcomm.y.qq.com,REJECT
+
+# 百度联盟
+DOMAIN-SUFFIX,union.baidu.com,REJECT
+DOMAIN-SUFFIX,union.baidu.cn,REJECT
+DOMAIN,afd.baidu.com,REJECT
+DOMAIN,cpro.baidustatic.com,REJECT
+DOMAIN,click-bes.baidu.com,REJECT
+DOMAIN,eclick.baidu.com,REJECT
+DOMAIN,mobads-logs.baidu.com,REJECT
+DOMAIN,mobads-pre-config.cdn.bcebos.com,REJECT
+DOMAIN,mobads.baidu.com,REJECT
+DOMAIN,miniapp-ad.cdn.bcebos.com,REJECT
+DOMAIN,nadvideo2.baidu.com,REJECT
+
+# 快手
+DOMAIN-SUFFIX,adukwai.com,REJECT
+DOMAIN-SUFFIX,adkwai.com,REJECT
+DOMAIN,adtrack.e.kuaishou.com,REJECT
+DOMAIN,gdfp.gifshow.com,REJECT
+
+# 阿里妈妈（Tanx）
+DOMAIN,et.tanx.com,REJECT
+DOMAIN,df.tanx.com,REJECT
+DOMAIN,opehs.tanx.com,REJECT
+
+# AICLK
+DOMAIN,cpc-service-square.aiclk.com,REJECT
+DOMAIN,logrcv.aiclk.com,REJECT
+
+# UC 汇川
+DOMAIN,hc-ssp.sm.cn,REJECT
+DOMAIN,huichuan.sm.cn,REJECT
+DOMAIN,huichuan-mc.sm.cn,REJECT
+
+# 小米
+DOMAIN-SUFFIX,ad.xiaomi.com,REJECT
+
+# Xelements
+DOMAIN-SUFFIX,ad.xelements.cn,REJECT
+
+# QidianAd
+DOMAIN-SUFFIX,qidianad.com,REJECT
+
+# KuaichuanAd
+DOMAIN-SUFFIX,kuaichuanad.com,REJECT
+
+# Gameley
+DOMAIN-SUFFIX,ad.gameley.com,REJECT
+
+# 52QuMao
+DOMAIN-SUFFIX,adx.52qumao.com,REJECT
+
+# AdScope
+DOMAIN-SUFFIX,ad-scope.com.cn,REJECT
+DOMAIN-SUFFIX,adscope.com.cn,REJECT
+DOMAIN-SUFFIX,adscope.cn,REJECT
+DOMAIN-SUFFIX,adscope.xyz,REJECT
+
+# ADN Plus
+DOMAIN-SUFFIX,adn-plus.com.cn,REJECT
+DOMAIN-SUFFIX,adnplus.com.cn,REJECT
+
+# Beizi
+DOMAIN-SUFFIX,beizi.biz,REJECT
+DOMAIN-SUFFIX,beizi.info,REJECT
+DOMAIN-SUFFIX,beizi.online,REJECT
+
+# AdMobile
+DOMAIN-SUFFIX,admobile.top,REJECT
+DOMAIN-SUFFIX,admobile.mobi,REJECT
+DOMAIN-SUFFIX,admobile.net.cn,REJECT
+DOMAIN-SUFFIX,admobile.vip,REJECT
+
+# YfanAds
+DOMAIN-SUFFIX,yfanads.com,REJECT
+
+# UyunAd
+DOMAIN-SUFFIX,uyunad.com,REJECT
+
+# TopOn
+DOMAIN-SUFFIX,toponad.com,REJECT
+DOMAIN-SUFFIX,toponadss.com,REJECT
+
+# KuaiyiAd
+DOMAIN-SUFFIX,kuaiyiad.com,REJECT
+
+# AdIntl
+DOMAIN-SUFFIX,adintl.cn,REJECT
+
+# AdTaipo
+DOMAIN-SUFFIX,adtaipo.com,REJECT
+
+# 17Admob
+DOMAIN-SUFFIX,17admob.com,REJECT
+
+# MobRTB
+DOMAIN-SUFFIX,mobrtb.com,REJECT
+
+# AdWangmai
+DOMAIN-SUFFIX,adwangmai.com,REJECT
+
+# AdShenshi
+DOMAIN-SUFFIX,adshenshi.com,REJECT
+
+# AdsRvr
+DOMAIN-SUFFIX,adsrvr.cn,REJECT
+DOMAIN-SUFFIX,adsrvr.org,REJECT
+
+# TradPlus
+DOMAIN-SUFFIX,tradplusad.com,REJECT
+
+# MedProAd
+DOMAIN-SUFFIX,medproad.com,REJECT
+
+# adsmoloco.com
+DOMAIN-SUFFIX,adsmoloco.com,REJECT
+
+# MentaMob
+DOMAIN-SUFFIX,mentamob.com,REJECT
+
+# EToolAds
+DOMAIN-SUFFIX,etoolads.cn,REJECT
+
+# YiweiAds
+DOMAIN-SUFFIX,yiweiads.com,REJECT
+
+# 网易
+DOMAIN,iad.g.163.com,REJECT
+
+# 京东
+DOMAIN,dsp-x.jd.com,REJECT
+
+# 中国银联
+DOMAIN,ads.cup.com.cn,REJECT
+
+# 作业帮
+DOMAIN,adx.zuoyebang.com,REJECT
+
+# 最右
+DOMAIN,adapi.izuiyou.com,REJECT
+
+# Aggrx
+DOMAIN,ad.aggrxinc.com,REJECT
+
+# AdGain
+DOMAIN,xadsmartget.adgain.cn,REJECT
+
+# Supersonic
+DOMAIN-SUFFIX,supersonicads.com,REJECT
+
+# AppLovin
+DOMAIN-SUFFIX,applovin.com,REJECT
+DOMAIN-SUFFIX,applvn.com,REJECT
+
+# Unity Ads
+DOMAIN-SUFFIX,iads.unity3d.com,REJECT
+DOMAIN-SUFFIX,unityads.unity3d.com,REJECT
+DOMAIN-SUFFIX,unityads.unitychina.cn,REJECT
+
+# Vungle
+DOMAIN-SUFFIX,vungle.com,REJECT
+
+# Tapjoy
+DOMAIN-SUFFIX,tapjoy.com,REJECT
+
+# InMobi
+DOMAIN-SUFFIX,inmobi.com,REJECT
+DOMAIN-SUFFIX,inmobi.cn,REJECT
+DOMAIN-SUFFIX,inmobicdn.net,REJECT
+
+# Smadex
+DOMAIN-SUFFIX,smadex.com,REJECT
+
+# Moloco
+DOMAIN-SUFFIX,moloco.com,REJECT
+
+# Rayjump
+DOMAIN-SUFFIX,rayjump.com,REJECT
+
+# 1RTB
+DOMAIN-SUFFIX,1rtb.net,REJECT
+DOMAIN-SUFFIX,1rtb.com,REJECT
+
+# Domob
+DOMAIN-SUFFIX,domob.cn,REJECT
+
+# Sigmob
+DOMAIN-SUFFIX,sigmob.cn,REJECT
+
+# Yixin
+DOMAIN-SUFFIX,adx.yixin.im,REJECT
+
+# AnyRTB
+DOMAIN-SUFFIX,anyrtb.com,REJECT
+
+# AnyThink
+DOMAIN-SUFFIX,anythinktech.com,REJECT

@@ -1,0 +1,16 @@
+#!name = N5M Extra
+#!desc = Extra rules and overrides
+#!date=2026-12-25
+#!homepage=https://github.com/number5meme/Loon
+#!author = number5meme[https://github.com/number5meme]
+#!icon=https://raw.githubusercontent.com/Orz-3/mini/master/Color/Element.png
+
+[General]
+real-ip =*-update.xoyocdn.com,xg-flow.xoyo.com,xoyo.com
+
+[rewrite]
+# 剑网3无界_每日弹窗
+^https:\/\/jx3comm\.xoyocdn\.com\/jx3gc\/zhcn\/login_ad\/WebCareer\/WebCareerTab\.txt reject
+
+[mitm]
+hostname=jx3comm.xoyocdn.com,xoyo.com

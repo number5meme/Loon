@@ -1,0 +1,10 @@
+#!name = Loon Probe
+#!desc = Optional adaptive background TCP sampling and capability reporting for Loon Probe (Wi-Fi/cellular default 3/5 min).
+#!author = number5meme
+#!icon = https://nsloon.app/img/favicon.png
+#!system = iOS,iPadOS
+#!date = 2026-12-24
+#!tag = Utility
+
+[Script]
+cron "* * * * *" then script("https://raw.githubusercontent.com/number5meme/Loon/main/Plugin/LoonProbe/loon-probe-tcp-cron.js") with tag="Loon Probe TCP", timeout=50
