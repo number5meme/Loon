@@ -16,7 +16,7 @@
  function previousStart(){const v=get("lastStart"),last=get("lastRun");return v&&v.completedAt===last?v:null}
  function configuredIntervals(){try{const raw=get("config");config(raw);const modern=[1,3,5,10,15].includes(raw.wifiInterval)&&[1,3,5,10,15].includes(raw.cellularInterval);return {wifi:modern?raw.wifiInterval:raw.interval,cellular:modern?raw.cellularInterval:raw.interval,wifiActive:wifiNetwork()}}catch(_){return null}}
  function installedEngine(){const tick=get("lastTick"),mark=get("engineTick");if(tick&&mark?.at===tick&&Number.isInteger(mark.capability))return {capability:mark.capability,version:typeof mark.version==="string"?mark.version:null};if(tick&&get("networkAwareTick")===tick)return {capability:1,version:"0.4.3"};return tick?{capability:0,version:null}:null}
- function state(){return {configured:!!secret(),lastTick:get("lastTick"),lastRun:get("lastRun"),lastStart:previousStart()?.at??null,intervals:configuredIntervals(),engine:installedEngine(),sampling:!!(get("lock")&&now()-get("lock").at<120000),error:get("error"),mcpPort:portOf(get("config")),lastTickPort:get("lastTickPort")}}
+ function state(){return {configured:!!secret(),lastTick:get("lastTick"),lastRun:get("lastRun"),lastStart:previousStart()?.at??null,intervals:configuredIntervals(),engine:installedEngine(),sampling:!!(get("lock")&&now()-get("lock").at<120000),error:get("error"),sampleWarning:get("sampleWarning"),mcpPort:portOf(get("config")),lastTickPort:get("lastTickPort")}}
  function sleep(ms){return new Promise(resolve=>setTimeout(resolve,ms))}
  function raw(node,key,port){return new Promise((resolve,reject)=>{
   let done=false;const complete=(err,data)=>{if(done)return;done=true;clearTimeout(timer);err?reject(Error(err)):resolve(data)}
@@ -39,7 +39,7 @@
   })}catch(_){complete("本机 MCP 请求失败")}
  })}
  async function benchmark(node,key,port){for(let i=0;i<3;i++){try{return await raw(node,key,port)}catch(e){if(e.message!=="benchmark_busy")throw e;if(i<2)await sleep(500*(i+1))}}throw Error("Loon 正在执行其他测速")}
- function samples(r){const h=get("history."+r.id);return h?.node===r.node&&Array.isArray(h.samples)?h.samples.filter(s=>Array.isArray(s)&&Number.isFinite(s[0])&&s[0]>=now()-DAY&&s[0]>(get("resetAt",0)||0)&&(s[1]===null||Number.isFinite(s[1]))).slice(-1440):[]}
+ function samples(r,kind="history"){const h=get(kind+"."+r.id);return h?.node===r.node&&Array.isArray(h.samples)?h.samples.filter(s=>Array.isArray(s)&&Number.isFinite(s[0])&&s[0]>=now()-DAY&&s[0]>(get("resetAt",0)||0)&&(s[1]===null||Number.isFinite(s[1]))).slice(-1440):[]}
  async function sample(force){
   const key=secret(),cfg=migrated();if(!key||!cfg)return {skipped:"disabled"};
   if(!cfg.enabled&&!force)return {skipped:"disabled"};
@@ -53,24 +53,41 @@
   if(!force&&!due)return {skipped:"not_due"};
   const lock=get("lock");if(lock&&t-lock.at<120000)return {skipped:"busy"};
   const token=String(t)+Math.random();put("lock",{at:t,token});
-  let count=0,processed=0,reused=0,error=null;
+  let count=0,processed=0,incomplete=0,error=null;
   const start=(get("cursor",0)||0)%routes.length;
   try{
-   for(let i=0;i<routes.length;i++){
-    if(i>0&&now()-t>32000)break;
-    const r=routes[(start+i)%routes.length],at=now();processed++;
+   const pending=[];
+   const current=r=>secret()===key&&(get("resetAt",0)||0)===epoch&&get("config")?.routes?.some(x=>x.id===r.id&&x.node===r.node&&x.enabled);
+   function record(r,at,ms,status){const kind=status.startsWith("未完成")?"incomplete":"history",h=samples(r,kind);h.push([at,ms,status]);put(kind+"."+r.id,{node:r.node,samples:h.slice(-1440)})}
+   async function attempt(r,at){
     try{
      const ms=await benchmark(r.node,key,portOf(cfg));
-     if(!secret()||(get("resetAt",0)||0)!==epoch)break;
-     if(ms==="reused"){reused++;continue}
-     const current=get("config")?.routes?.find(x=>x.id===r.id&&x.node===r.node&&x.enabled);
-     if(current){const h=samples(r);h.push([at,ms,ms===null?"TCP 失败":"TCP"]);put("history."+r.id,{node:r.node,samples:h.slice(-1440)});count++}
-    }catch(e){error=r.name+": "+String(e.message||"测速异常").slice(0,100)}
+     if(!current(r))return null;
+     if(ms==="reused")return "结果复用";
+     record(r,at,ms,ms===null?"TCP 失败":"TCP");count++;return null;
+    }catch(e){return String(e.message||"测速异常").slice(0,100)}
+   }
+   for(let i=0;i<routes.length;i++){
+    if(secret()!==key||(get("resetAt",0)||0)!==epoch)break;
+    const r=routes[(start+i)%routes.length],at=now();
+    if(i>0&&at-t>32000){pending.push({r,at,reason:"采样时间不足",retry:false});continue}
+    processed++;
+    const reason=await attempt(r,at);if(reason&&current(r))pending.push({r,at,reason,retry:true});
+   }
+   // Give every route its first opportunity before a bounded second attempt.
+   for(const p of pending){
+    if(!current(p.r))continue;
+    if(p.retry&&now()-t+11000<=32000){
+     await sleep(350);if(!current(p.r))continue;
+     const reason=await attempt(p.r,now());if(!reason)continue;p.reason=reason;
+    }
+    if(!current(p.r))continue;
+    record(p.r,p.at,null,"未完成："+p.reason);incomplete++;error=p.r.name+": "+p.reason;
    }
    if((get("resetAt",0)||0)!==epoch)return {skipped:"history_reset"};
    put("cursor",(start+processed)%routes.length);
-   if(count||reused){const completedAt=now();put("lastRun",completedAt);put("lastStart",{at:t,scheduled:!force,completedAt})}
-   put("error",error);return {sampled:count,warning:error}
+   if(count||incomplete){const completedAt=now();put("lastRun",completedAt);put("lastStart",{at:t,scheduled:!force,completedAt})}
+   put("error",null);put("sampleWarning",error);return {sampled:count,incomplete,warning:error}
   }finally{if(get("lock")?.token===token)put("lock",null)}
  }
  async function run(){
@@ -80,23 +97,23 @@
      const c=normalized(a.config);const k=typeof a.key==="string"?a.key.trim():"";if(!k||k.length>1024)throw Error("MCP Key 无效");
      // Test capability before retaining the credential. No value is returned or logged.
      const ms=await benchmark("DIRECT",k,portOf(c));if(ms===null)throw Error("原生 TCP 自检失败");
-     if(!secret()||portOf(get("config"))!==portOf(c)){put("lastTick",null);put("lastTickPort",null)};put("config",c);setSecret(k);put("error",null);return {ok:true,state:state(),testMs:typeof ms==="number"?ms:null}
+     if(!secret()||portOf(get("config"))!==portOf(c)){put("lastTick",null);put("lastTickPort",null)};put("config",c);setSecret(k);put("error",null);put("sampleWarning",null);return {ok:true,state:state(),testMs:typeof ms==="number"?ms:null}
    }
    case "configure":if(!secret())throw Error("尚未开启 Cron");put("config",normalized(a.config));return {ok:true,state:state()};
    case "status":return {state:state()};
    case "read":{
     const cfg=secret()?migrated():get("config"), since=a.since??{}, h={};let more=false
-    for(const r of cfg?.routes??[]){const raw=samples(r).filter(s=>s[0]>Number(since[r.id]??0));if(raw.length>240)more=true;h[r.id]={node:r.node,samples:raw.slice(0,240)}}
+    for(const r of cfg?.routes??[]){const raw=(a.includeIncomplete?[...samples(r),...samples(r,"incomplete")].sort((x,y)=>x[0]-y[0]).slice(-1440):samples(r)).filter(s=>s[0]>Number(since[r.id]??0));if(raw.length>240)more=true;h[r.id]={node:r.node,samples:raw.slice(0,240)}}
     return {state:state(),histories:h,more}
    }
    case "clear_history":{
     const cutoff=now();put("resetAt",cutoff);const cfg=get("config"),ids=new Set((cfg?.routes??[]).map(r=>r.id));
     if(Array.isArray(a.routeIds))for(const id of a.routeIds.slice(0,100))if(typeof id==="string"&&/^[a-zA-Z0-9_-]{1,64}$/.test(id))ids.add(id);
-    for(const id of ids)put("history."+id,null);put("lastRun",null);put("lastStart",null);put("cursor",0);return {ok:true,resetAt:cutoff,state:state()}
+    for(const id of ids){put("history."+id,null);put("incomplete."+id,null)};put("lastRun",null);put("lastStart",null);put("cursor",0);put("sampleWarning",null);return {ok:true,resetAt:cutoff,state:state()}
    }
    case "probe":return {result:await sample(true),state:state()};
-   case "disable":if(state().sampling)throw Error("采样正在进行，请稍后重试");clearSecret();put("error",null);return {ok:true,state:state()};
-   case "tick":if(!secret())return {skipped:"disabled"};{const tick=now();put("lastTick",tick);put("networkAwareTick",tick);put("engineTick",{at:tick,capability:1,version:"0.4.4"});put("lastTickPort",portOf(get("config")));return sample(false);}
+   case "disable":if(state().sampling)throw Error("采样正在进行，请稍后重试");clearSecret();put("error",null);put("sampleWarning",null);return {ok:true,state:state()};
+   case "tick":if(!secret())return {skipped:"disabled"};{const tick=now();put("lastTick",tick);put("networkAwareTick",tick);put("engineTick",{at:tick,capability:2,version:"0.5.6"});put("lastTickPort",portOf(get("config")));return sample(false);}
    default:throw Error("未知操作");
   }
  }

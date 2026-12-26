@@ -1,5 +1,6 @@
 import {Config,Route,Row,Snapshot,chartHoursOf,chartBucket,displayed,ChartHours,maxSampleInterval} from "./model"
 export type Sample=[number,number|null,string]
+export const isIncomplete=(s:Sample)=>typeof s[2]==="string"&&s[2].startsWith("未完成")
 export type History={node:string,samples:Sample[]}
 export type Histories=Record<string,History>
 const DAY=86400000
@@ -51,12 +52,13 @@ export function snapshot(cfg:Config,h:Histories,lastRun:number|null,t=Date.now()
  const hours=chartHoursOf(cfg),bucket=chartBucket(hours),shown=new Set(displayed(cfg.routes).map(r=>r.id))
  const rows:Row[]=cfg.routes.map(r=>{
    const a=h[r.id]?.node===r.node?h[r.id].samples.filter(s=>s[0]>=t-DAY):[]
-   const values=a.flatMap(s=>s[1]===null||!Number.isFinite(s[1])||s[1]<0?[]:[s[1]]).sort((x,y)=>x-y)
+   const measured=a.filter(s=>!isIncomplete(s)),incomplete=a.length-measured.length
+   const values=measured.flatMap(s=>s[1]===null||!Number.isFinite(s[1])||s[1]<0?[]:[s[1]]).sort((x,y)=>x-y)
    const diffs:number[]=[];for(let i=1;i<a.length;i++){const x=a[i-1][1],y=a[i][1];if(x!==null&&y!==null&&a[i][0]-a[i-1][0]<=Math.max(30,maxSampleInterval(cfg)*2)*60000)diffs.push(Math.abs(y-x))}
    const last=a[a.length-1]
    const rawPoints:[number,number|null][]=shown.has(r.id)?a.filter(s=>s[0]>=t-hours*3600000&&s[0]<=t).map(s=>[s[0],s[1]]):[]
    const {points,spikePoints}=aggregateChart(rawPoints,bucket)
-   return {...r,lastAt:last?.[0]??null,lastMs:last?.[1]??null,lastStatus:last?.[2]??null,count:a.length,failed:a.length-values.length,median:median(values),min:values[0]??null,max:values[values.length-1]??null,p95:values.length?values[Math.ceil(values.length*.95)-1]:null,jitter:diffs.length?Math.round(diffs.reduce((x,y)=>x+y,0)/diffs.length):null,failureRate:a.length?(a.length-values.length)/a.length:null,points,rawPoints,spikePoints}
+   return {...r,lastAt:last?.[0]??null,lastMs:last?.[1]??null,lastStatus:last?.[2]??null,count:measured.length,failed:measured.length-values.length,incomplete,median:median(values),min:values[0]??null,max:values[values.length-1]??null,p95:values.length?values[Math.ceil(values.length*.95)-1]:null,jitter:diffs.length?Math.round(diffs.reduce((x,y)=>x+y,0)/diffs.length):null,failureRate:measured.length?(measured.length-values.length)/measured.length:null,points,rawPoints,spikePoints}
  })
  return {version:2,config:{...cfg,chartHours:hours},lastRun,rows,generatedAt:t}
 }

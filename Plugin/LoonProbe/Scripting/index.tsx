@@ -29,8 +29,8 @@ function HistoryTable({rows}:{rows:Row[]}){
  const metrics=[
   {label:"最高 ms",value:(r:Row)=>latency(r.max)},{label:"最低 ms",value:(r:Row)=>latency(r.min)},
   {label:"P50 ms",value:(r:Row)=>latency(r.median)},{label:"P95 ms",value:(r:Row)=>latency(r.p95)},
-  {label:"抖动 ms",value:(r:Row)=>latency(r.jitter)},{label:"失败率",value:(r:Row)=>pct(r.failureRate)},
-  {label:"采样次数",value:(r:Row)=>String(r.count)}
+  {label:"抖动 ms",value:(r:Row)=>latency(r.jitter)},{label:"失败率",value:(r:Row)=>pct(r.failureRate)+((r.incomplete??0)>0?"*":"")},
+  {label:"采样次数",value:(r:Row)=>String(r.count)},{label:"未完成",value:(r:Row)=>String(r.incomplete??0)}
  ]
  const groups=Array.from({length:Math.ceil(active.length/4)},(_,i)=>active.slice(i*4,i*4+4));
  const headHeight=26,rowHeight=21,gap=5
@@ -47,7 +47,7 @@ function HistoryTable({rows}:{rows:Row[]}){
     {row("线路",group.map(r=><Text key={r.id} font={11} fontWeight="semibold" foregroundStyle={routeHeaderColor(r.color)} lineLimit={1} minScaleFactor={0.65} accessibilityLabel={r.name} frame={cellFrame}>{r.name}</Text>),headHeight)}
     {metrics.map(m=>row(m.label,group.map(r=>value(r.id,m.value(r)))))}
     {row("最新时间",group.map(r=>value(r.id,r.lastAt?time(r.lastAt):"未采样",T2)))}
-    {hasStatus?row("最新状态",group.map(r=>value(r.id,r.lastStatus&&r.lastStatus!=="TCP"?r.lastStatus:"—",ORANGE))):null}
+    {hasStatus?row("最新状态",group.map(r=>value(r.id,r.lastStatus&&r.lastStatus!=="TCP"?String(r.lastStatus).startsWith("未完成")?"未完成":String(r.lastStatus):"—",r.lastStatus==="TCP 失败"?RED:ORANGE))):null}
    </VStack>
   })}
  </VStack>
@@ -96,7 +96,7 @@ function Main(){
  function openSettings(){setShowSettings(true);void refreshSettingsStatus()}
  function work(fn:()=>Promise<unknown>){if(actionLock.busy)return;actionLock.busy=true;statusCheck.generation++;setStatusRead(v=>({...v,pending:false}));setBusy(true);setNotice("");const task=(async()=>{try{await autosave.pause();await fn()}catch(e){setNotice(err(e))}finally{autosave.resume();actionLock.busy=false;setBusy(false);activeWork=null}})();activeWork=task;return task}
  async function reload(syncWidget=true){const next=await loadDashboard();const previous=d.overview,o=next.overview;setD(next);setConnection(next.connectionVerified===true?"verified":hasKey()?"failed":"missing");setBackgroundStatus(cronStatus());if(next.error)setNotice(next.error);if(next.snap){autosave.adopt(next.snap.config)}if(syncWidget&&o&&(o.profile!==previous?.profile||o.policy!==previous?.policy||o.exit!==previous?.exit||o.mode!==previous?.mode)){try{Widget.reloadAll()}catch{}}return next}
- async function refresh(){try{const result=await probeNow();const next=await reload(false);const status=result?.result;setNotice(status?.warning??next.error??(status?.skipped==="busy"?"采样器正在运行，请稍后刷新":status?.skipped==="no_routes"?"没有启用的线路":status?.skipped==="history_reset"?"历史数据已清除，请重新刷新":status?.skipped?"未执行采样":"采样完成"))}catch(e){await reload(false);throw e}finally{Widget.reloadAll()}}
+ async function refresh(){try{const result=await probeNow();const next=await reload(false);const status=result?.result;setNotice(status?.warning??next.error??(status?.skipped==="busy"?"采样器正在运行，请稍后刷新":status?.skipped==="no_routes"?"没有启用的线路":status?.skipped==="history_reset"?"历史数据已清除，请重新刷新":status?.skipped?"未执行采样":status?.incomplete?"有 "+status.incomplete+" 条线路未完成采样":"采样完成"))}catch(e){await reload(false);throw e}finally{Widget.reloadAll()}}
  function editKey(value:string){setKey(value);setConnection(value.trim()||ready?"unverified":"missing")}
  function editPort(value:string){setPortText(value);setConnection(ready||key.trim()?"unverified":"missing")}
  async function testAndSave(){
@@ -203,9 +203,9 @@ function Main(){
         {note("清除全部监测线路和当前出口的历史采样，保留 MCP Key、节点设置及后台采样配置。")}
       </Card>
     </>:null}
-    {!showSettings&&(hasPanelData(d)||rows.some(r=>r.count>0))?<Card title="最近 24 小时历史明细">
+    {!showSettings&&(hasPanelData(d)||rows.some(r=>r.count>0||(r.incomplete??0)>0))?<Card title="最近 24 小时历史明细">
       <HistoryTable rows={rows}/>
-      {note("延迟采用 Loon 原生 TCP 握手耗时，抖动为相邻成功采样差值均值，失败率为 TCP 测速失败占比。")}
+      {note("延迟采用 Loon 原生 TCP 握手耗时，抖动为相邻成功采样差值均值，失败率为已完成 TCP 测速中的失败占比。* 表示存在未完成采样，不计入失败率。")}
     </Card>:null}
   </VStack>
  </ScrollView></NavigationStack>

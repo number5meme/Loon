@@ -16,13 +16,13 @@ const cronConfig=(cfg:Config)=>({...cfg,wifiInterval:sampleIntervalOf(cfg),inter
 export const localConfig=():Config=>Storage.get<Config>(CONFIG)??DEFAULT
 export const cached=():Dashboard=>{
  const d=Storage.get<Dashboard>(CACHE)??{snap:null,overview:null}
- if(!resetAt())return d.snap?.rows.some(r=>r.min===undefined||r.max===undefined)?{...d,snap:snap()}:d
+ if(!resetAt())return d.snap?.rows.some(r=>r.min===undefined||r.max===undefined||r.incomplete===undefined)?{...d,snap:snap()}:d
  return {...d,snap:snap(),overview:d.overview?{...d.overview,exitReading:readExit(d.overview)}:null}
 }
 const EXIT_HISTORY="loon-probe-current-exit-history-v1", EXIT_LOCK="loon-probe-current-exit-lock-v1", EXIT_PAIR="loon-probe-current-exit-pair-v1";
 const CURSOR="loon-probe-tcp-cursor-v2",CRON_MODE="loon-probe-cron-mode-v1",CRON_STATUS="loon-probe-cron-status-v1",CRON_INSTALL="loon-probe-cron-install-state-v1";
 export const cronMode=()=>Storage.get<boolean>(CRON_MODE)===true
-export type CronStatus={configured:boolean,lastTick?:number|null,lastRun?:number|null,lastStart?:number|null,intervals?:{wifi:number,cellular:number,wifiActive?:boolean}|null,engine?:{capability:number,version?:string|null}|null,sampling?:boolean,error?:string|null,mcpPort?:number,lastTickPort?:number|null}
+export type CronStatus={configured:boolean,lastTick?:number|null,lastRun?:number|null,lastStart?:number|null,intervals?:{wifi:number,cellular:number,wifiActive?:boolean}|null,engine?:{capability:number,version?:string|null}|null,sampling?:boolean,error?:string|null,sampleWarning?:string|null,mcpPort?:number,lastTickPort?:number|null}
 export const cronStatus=():CronStatus=>Storage.get<CronStatus>(CRON_STATUS)??{configured:false}
 function setCronStatus(s?:CronStatus){if(s)Storage.set(CRON_STATUS,s)}
 export type CronPhase="off"|"pending"|"awaiting"|"running"|"stale"|"unauthorized"|"paused"|"cleanup"
@@ -34,7 +34,7 @@ export function classifyCron(authorized:boolean,status:CronStatus,installed:bool
  return enabled?"running":"paused"
 }
 export function cronPhase():CronPhase{if(cronMode()&&Storage.get<string>(CRON_INSTALL)==="removed")return "cleanup";return classifyCron(cronMode(),cronStatus(),Storage.get<string>(CRON_INSTALL)==="added",localConfig().enabled,Date.now(),localPort())}
-export function cronUpdateRecommended(){const status=cronStatus(),phase=cronPhase();return (phase==="running"||phase==="paused")&&typeof status.engine?.capability==="number"&&status.engine.capability<1}
+export function cronUpdateRecommended(){const status=cronStatus(),phase=cronPhase();return (phase==="running"||phase==="paused")&&typeof status.engine?.capability==="number"&&status.engine.capability<2}
 export function cronLabel(phase:CronPhase){return ({off:"未开启",pending:"已授权 · 待安装",awaiting:"已添加 · 待首次运行",running:"后台运行中",stale:"后台未按时唤醒",unauthorized:"Cron 未授权",paused:"已安装 · 采样暂停",cleanup:"已卸载 · 待清理 Key"} as const)[phase]}
 
 
@@ -88,7 +88,7 @@ async function pullCron(strict=false){
  const epoch=resetAt();let h=histories(),since:Record<string,number>={},last=lastRun(),start=lastStart()
  for(const r of localConfig().routes){const v=h[r.id];since[r.id]=strict?epoch:Math.max(epoch,v?.samples[v.samples.length-1]?.[0]??0)}
  for(let i=0;i<7;i++){
-  const r=await remote("read",{since},10)
+  const r=await remote("read",{since,includeIncomplete:true},10)
   if(resetAt()!==epoch){if(strict)throw Error("历史数据已变更，请重试");return {result:{skipped:"history_reset"}}}
   if(r.state?.lastRun>epoch){last=Math.max(last??0,r.state.lastRun);start=Math.max(start??0,r.state.lastStart??r.state.lastRun)}
   if(strict&&(!r.histories||typeof r.histories!=="object"))throw Error("后台历史响应未确认")
@@ -232,20 +232,39 @@ async function sampleNative(force=false,pairs?:Map<string,TimedPair>,interval=ce
  const token=String(t)+Math.random();Storage.set(LOCK,{at:t,token})
  const start=(Storage.get<number>(CURSOR)??0)%routes.length, budget=force?65000:24000
  try{
-  let h=histories(),count=0,processed=0,reused=0;const errors:string[]=[]
-  for(let i=0;i<routes.length;i++){
-   if(i>0&&Date.now()-t>budget)break
-   const r=routes[(start+i)%routes.length],at=Date.now();processed++
+  let h=histories(),count=0,processed=0,incomplete=0;const errors:string[]=[]
+  const pending:{r:Config["routes"][number],at:number,reason:string,retry:boolean}[]=[]
+  const active=(r:Config["routes"][number])=>resetAt()===epoch&&localConfig().routes.some(x=>x.id===r.id&&x.node===r.node&&x.enabled)
+  async function attempt(r:Config["routes"][number],at:number):Promise<string|null>{
    try{
-    const pair=await benchmarkPair(r.node);if(resetAt()!==epoch)break;pairs?.set(r.node,{...pair,at});if(pair.reused){reused++;continue}const ms=pair.tcp;
-    if(localConfig().routes.some(x=>x.id===r.id&&x.node===r.node&&x.enabled)){h=append(h,r,[at,ms,ms===null?"TCP 失败":"TCP"]);count++}
-   }catch(e){if(message(e)==="tcp_reused")reused++;else errors.push(r.name+": "+message(e))}
+    const pair=await benchmarkPair(r.node);if(!active(r))return null;
+    pairs?.set(r.node,{...pair,at});if(pair.reused)return "结果复用";
+    h=append(h,r,[at,pair.tcp,pair.tcp===null?"TCP 失败":"TCP"]);count++;return null
+   }catch(e){return message(e)}
   }
-  if(resetAt()!==epoch){if(strict)throw Error("历史数据已变更，请重试");return {result:{skipped:"history_reset"}}}
+  for(let i=0;i<routes.length;i++){
+   if(resetAt()!==epoch)break
+   const r=routes[(start+i)%routes.length],at=Date.now()
+   if(i>0&&at-t>budget){pending.push({r,at,reason:"采样时间不足",retry:false});continue}
+   processed++;
+   const reason=await attempt(r,at)
+   if(reason&&active(r))pending.push({r,at,reason,retry:true})
+  }
+  // Retry after giving every route its first opportunity; one retry only.
+  // Do not fabricate a TCP failure from a missing/reused MCP response.
+  for(const p of pending){
+   if(!active(p.r))continue
+   if(p.retry&&Date.now()-t+11000<=budget){
+    await sleepy(350);if(!active(p.r))continue
+    const reason=await attempt(p.r,Date.now());if(!reason)continue;p.reason=reason
+   }
+   if(!active(p.r))continue
+   h=append(h,p.r,[p.at,null,"未完成："+p.reason.slice(0,100)]);incomplete++;errors.push(p.r.name+": "+p.reason)
+  }
+  if(resetAt()!==epoch)return {result:{skipped:"history_reset"}}
   Storage.set(CURSOR,(start+processed)%routes.length)
-  if(count)Storage.set(HISTORY,pruneHistory(h));if(count||reused){Storage.set(START,t);Storage.set(LAST,Date.now())}
-  if(errors.length&&!count&&!reused)throw Error(errors[0])
-  return {result:{sampled:count,warning:errors[0]}}
+  if(count||incomplete){Storage.set(HISTORY,pruneHistory(h));Storage.set(START,t);Storage.set(LAST,Date.now())}
+  return {result:{sampled:count,incomplete,warning:errors[0]}}
  }finally{if(Storage.get<{token:string}>(LOCK)?.token===token)Storage.set(LOCK,{at:0,token:""})}
 }
 async function readGroups(){
@@ -333,7 +352,7 @@ export async function loadDashboard():Promise<Dashboard>{
     overview={...next,...telemetry,exitReading:same?overview.exitReading:readExit(next)}
    }catch{}
   }
-  const error=(probe as any).error??(probe as any).result?.warning
+  const error=(probe as any).error??((probe as any).result?.incomplete?undefined:(probe as any).result?.warning)
   const cadence=cronStatus().intervals,cronInterval=!error&&cronPhase()==="running"&&cadence&&[1,3,5,10,15].includes(cadence.wifi)&&[1,3,5,10,15].includes(cadence.cellular)?{wifi:cadence.wifiActive===true,minutes:cadence.wifiActive===true?cadence.wifi:cadence.cellular}:undefined;
   const result:Dashboard={overview,snap:snap(),connectionVerified:true,sampleInterval:interval,cronInterval,error,stale:!!error}
   const newer=Storage.get<Dashboard>(CACHE);

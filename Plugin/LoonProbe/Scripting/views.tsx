@@ -146,7 +146,7 @@ export function Trend({rows,height=86,interval=DEFAULT_SAMPLE_INTERVAL,hours=6}:
  const source=(r:Row)=>r.rawPoints??r.points
  const series=visible.map(r=>source(r).filter(p=>p[0]>=start&&p[0]<=end).map(p=>p[1]))
  const data=series.flat().filter((n):n is number=>n!==null&&Number.isFinite(n)&&n>=0)
- if(!data.length)return <ChartEmpty title={visible.some(r=>r.count>0)?"暂无有效延迟":"等待首次采样"} detail={visible.some(r=>r.count>0)?"所选时段内没有成功的 TCP 测速记录。":"采样完成后将显示延迟走势。"} height={height}/>
+ if(!data.length)return <ChartEmpty title={visible.some(r=>r.count>0||(r.incomplete??0)>0)?"暂无有效延迟":"等待首次采样"} detail={visible.some(r=>r.count>0||(r.incomplete??0)>0)?"所选时段内没有成功的 TCP 测速记录。":"采样完成后将显示延迟走势。"} height={height}/>
  const scale=curveAxis(visible.map(r=>r.points.filter(p=>p[0]>=start&&p[0]<=end).map(p=>p[1]))),pad=5
  const domain=scale.high-scale.low
  const fmt=(v:number)=>String(Math.round(v*10)/10)
@@ -205,6 +205,9 @@ export function Trend({rows,height=86,interval=DEFAULT_SAMPLE_INTERVAL,hours=6}:
 
  </VStack>
 }
+const routeIncomplete=(r:Row)=>typeof r.lastStatus==="string"&&r.lastStatus.startsWith("未完成")
+const routeValue=(r:Row)=>routeIncomplete(r)?"未完成":r.lastMs==null&&r.count?"失败":ms(r.lastMs)
+const routeValueColor=(r:Row)=>routeIncomplete(r)?ORANGE:r.lastMs==null&&r.count?RED:T1
 export function Rows({rows,limit=4,fullBleed=false}:{rows:Row[],limit?:number,fullBleed?:boolean}){
  const items=displayed(rows).slice(0,limit)
  if(!items.length)return null
@@ -212,9 +215,9 @@ export function Rows({rows,limit=4,fullBleed=false}:{rows:Row[],limit?:number,fu
    <HStack spacing={4}><Text font={10} foregroundStyle={T2} frame={{maxWidth:"infinity",alignment:"leading"}}>线路</Text><Text font={9} foregroundStyle={T2} frame={{width:48,alignment:"trailing"}}>TCP</Text><Text font={9} foregroundStyle={T2} frame={{width:43,alignment:"trailing"}}>抖动</Text><Text font={9} foregroundStyle={T2} frame={{width:44,alignment:"trailing"}}>失败率</Text></HStack>
    {items.map((r,i)=><HStack key={r.id} spacing={4}>
     <HStack spacing={4} frame={{maxWidth:"infinity",alignment:"leading"}}><Swatch color={r.color} index={i}/><Text font={12} fontWeight="semibold" foregroundStyle={T1} lineLimit={1} minScaleFactor={0.75}>{r.name}</Text></HStack>
-    <Text font={11} monospacedDigit fontWeight="semibold" foregroundStyle={r.lastMs==null&&r.count?RED:T1} frame={{width:48,alignment:"trailing"}} {...textStyle}>{r.lastMs==null&&r.count?"失败":ms(r.lastMs)}</Text>
+    <Text font={11} monospacedDigit fontWeight="semibold" foregroundStyle={routeValueColor(r)} frame={{width:48,alignment:"trailing"}} {...textStyle}>{routeValue(r)}</Text>
     <Text font={11} monospacedDigit foregroundStyle={T2} frame={{width:43,alignment:"trailing"}} {...textStyle}>{ms(r.jitter)}</Text>
-    <Text font={11} monospacedDigit foregroundStyle={(r.failureRate??0)>0?RED:T1} frame={{width:44,alignment:"trailing"}} {...textStyle}>{pct(r.failureRate)}</Text>
+    <Text font={11} monospacedDigit foregroundStyle={(r.failureRate??0)>0?RED:(r.incomplete??0)>0?ORANGE:T1} frame={{width:44,alignment:"trailing"}} {...textStyle}>{pct(r.failureRate)}{(r.incomplete??0)>0?"*":""}</Text>
    </HStack>)}
  </VStack>
 }
@@ -228,12 +231,12 @@ export function CompactRoutes({rows,fullBleed=false,status,dense=false}:{rows:Ro
  if(fullBleed)return <VStack spacing={2} padding={{horizontal:12,vertical:status?2:4}} frame={{maxWidth:"infinity",maxHeight:"infinity",alignment:"center"}} background={<RoundedRectangle cornerRadius={0} fill={CARD}/>}>
   {items.length?<HStack spacing={6}>{items.map(r=><VStack key={r.id} alignment="center" spacing={dense?1:2} frame={{minWidth:0,maxWidth:"infinity",alignment:"center"}}>
    <Text font={10} fontWeight="semibold" foregroundStyle={routeHeaderColor(r.color)} {...textStyle} accessibilityLabel={r.name}>{r.name}</Text>
-   <Text font={dense?13:14} fontWeight="semibold" monospacedDigit foregroundStyle={r.lastMs===null&&r.count?RED:T1} {...textStyle}>{r.lastMs===null&&r.count?"失败":ms(r.lastMs)}</Text>
+   <Text font={dense?13:14} fontWeight="semibold" monospacedDigit foregroundStyle={routeValueColor(r)} {...textStyle}>{routeValue(r)}</Text>
   </VStack>)}</HStack>:<HStack spacing={5} frame={{maxWidth:"infinity",alignment:"leading"}}><Image systemName="plus.circle" font={11} foregroundStyle={BLUE}/><Text font={10} foregroundStyle={T2}>暂无展示线路</Text></HStack>}
   {status?<Text font={9} foregroundStyle={ORANGE} lineLimit={1} frame={{maxWidth:"infinity",alignment:"center"}}>{status}</Text>:null}
  </VStack>
  if(!items.length)return <HStack spacing={5} padding={6} frame={{maxWidth:"infinity",alignment:"leading"}} background={<RoundedRectangle cornerRadius={8} fill={CARD}/>}><Image systemName="plus.circle" font={11} foregroundStyle={BLUE}/><Text font={10} foregroundStyle={T2}>暂无展示线路</Text></HStack>
- return <VStack spacing={4}>{items.map(r=><HStack key={r.id} spacing={4}><Text font={11} fontWeight="semibold" foregroundStyle={routeHeaderColor(r.color)} {...textStyle} fixedSize={{horizontal:false,vertical:true}} accessibilityLabel={r.name}>{r.name}</Text><Spacer minLength={0}/><Text font={11} fontWeight="semibold" monospacedDigit foregroundStyle={r.lastMs===null&&r.count?RED:T1} lineLimit={1} fixedSize={{horizontal:true,vertical:true}} layoutPriority={1}>{r.lastMs===null&&r.count?"失败":ms(r.lastMs)}</Text></HStack>)}</VStack>
+ return <VStack spacing={4}>{items.map(r=><HStack key={r.id} spacing={4}><Text font={11} fontWeight="semibold" foregroundStyle={routeHeaderColor(r.color)} {...textStyle} fixedSize={{horizontal:false,vertical:true}} accessibilityLabel={r.name}>{r.name}</Text><Spacer minLength={0}/><Text font={11} fontWeight="semibold" monospacedDigit foregroundStyle={routeValueColor(r)} lineLimit={1} fixedSize={{horizontal:true,vertical:true}} layoutPriority={1}>{routeValue(r)}</Text></HStack>)}</VStack>
 }
 export function BriefExit({d,height=46}:{d:Dashboard,height?:number}){
  const dense=height<44
