@@ -206,7 +206,7 @@ export function Trend({rows,height=86,interval=DEFAULT_SAMPLE_INTERVAL,hours=6}:
  </VStack>
 }
 const routeIncomplete=(r:Row)=>typeof r.lastStatus==="string"&&r.lastStatus.startsWith("未完成")
-const routeValue=(r:Row)=>routeIncomplete(r)?"未完成":r.lastMs==null&&r.count?"失败":ms(r.lastMs)
+const routeValue=(r:Row)=>routeIncomplete(r)?"采样失败":r.lastMs==null&&r.count?"失败":ms(r.lastMs)
 const routeValueColor=(r:Row)=>routeIncomplete(r)?ORANGE:r.lastMs==null&&r.count?RED:T1
 export function Rows({rows,limit=4,fullBleed=false}:{rows:Row[],limit?:number,fullBleed?:boolean}){
  const items=displayed(rows).slice(0,limit)
@@ -217,7 +217,7 @@ export function Rows({rows,limit=4,fullBleed=false}:{rows:Row[],limit?:number,fu
     <HStack spacing={4} frame={{maxWidth:"infinity",alignment:"leading"}}><Swatch color={r.color} index={i}/><Text font={12} fontWeight="semibold" foregroundStyle={T1} lineLimit={1} minScaleFactor={0.75}>{r.name}</Text></HStack>
     <Text font={11} monospacedDigit fontWeight="semibold" foregroundStyle={routeValueColor(r)} frame={{width:48,alignment:"trailing"}} {...textStyle}>{routeValue(r)}</Text>
     <Text font={11} monospacedDigit foregroundStyle={T2} frame={{width:43,alignment:"trailing"}} {...textStyle}>{ms(r.jitter)}</Text>
-    <Text font={11} monospacedDigit foregroundStyle={(r.failureRate??0)>0?RED:(r.incomplete??0)>0?ORANGE:T1} frame={{width:44,alignment:"trailing"}} {...textStyle}>{pct(r.failureRate)}{(r.incomplete??0)>0?"*":""}</Text>
+    <Text font={11} monospacedDigit foregroundStyle={(r.failureRate??0)>0?RED:T1} frame={{width:44,alignment:"trailing"}} {...textStyle}>{pct(r.failureRate)}</Text>
    </HStack>)}
  </VStack>
 }
