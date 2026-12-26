@@ -1,6 +1,6 @@
 import {VStack,HStack,Text,Image,Spacer,Button,Link,Script,Widget} from "scripting"
 import {loadDashboard} from "./client"
-import {Header,Summary,Trend,Rows,Footer,CompactRoutes,BriefExit,SamplingInterval,EmptyPanel,PanelActionLabel,panelState,hasPanelData,T1,T2,BLUE,ORANGE} from "./views"
+import {Header,Summary,Trend,Rows,Footer,CompactRoutes,BriefExit,SamplingInterval,EmptyPanel,PanelActionLabel,panelState,hasPanelData,T1,T2,ACTION_BLUE,WARNING_TEXT} from "./views"
 import {displayed,time,chartHoursOf,cellularIntervalOf,maxSampleInterval} from "./model"
 import {RefreshIntent} from "./app_intents"
 async function main(){
@@ -9,7 +9,7 @@ async function main(){
  const url=Script.createRunURLScheme("Loon Probe")
  const settingsURL=Script.createRunURLScheme("Loon Probe",{page:"settings"})
  const stamp=d.overview?.updated??d.snap?.lastRun
- const refresh=<Button intent={RefreshIntent(undefined)} buttonStyle="plain"><HStack spacing={4}>{stamp?<Text font={9} foregroundStyle={T2} lineLimit={1} monospacedDigit>{time(stamp)}</Text>:null}<Image systemName="arrow.clockwise" font={12} foregroundStyle={BLUE}/></HStack></Button>
+ const refresh=<Button intent={RefreshIntent(undefined)} buttonStyle="plain"><HStack spacing={4}>{stamp?<Text font={9} foregroundStyle={T2} lineLimit={1} monospacedDigit>{time(stamp)}</Text>:null}<Image systemName="arrow.clockwise" font={12} foregroundStyle={ACTION_BLUE}/></HStack></Button>
  const state=panelState(d)
  const action=state.kind==="setup"?undefined:refresh
  const rows=d.snap?.rows??[], count=displayed(rows).length
@@ -23,17 +23,17 @@ async function main(){
   </VStack>
  }else if(small) content=<VStack alignment="leading" spacing={3}>
   <Header d={d} compact/>
-  <VStack alignment="leading" spacing={smallDense?2:3} padding={{top:smallDense?0:2}}><Text font={smallDense?9:10} foregroundStyle={T2} lineLimit={1} minScaleFactor={0.7}>{d.overview?.policy??"当前出口"}</Text><Text font={smallDense?15:16} fontWeight="semibold" foregroundStyle={T1} lineLimit={1} minScaleFactor={0.65} fixedSize={{horizontal:false,vertical:true}}>{d.overview?.exit==="—"?d.overview.exitNote??"—":d.overview?.exit??"—"}</Text></VStack>
+  <VStack alignment="leading" spacing={smallDense?2:3} padding={{top:smallDense?0:2}}><Text font={smallDense?9:10} foregroundStyle={T2} lineLimit={1} minScaleFactor={0.85}>{d.overview?.policy??"当前出口"}</Text><Text font={smallDense?15:16} fontWeight="semibold" foregroundStyle={T1} lineLimit={1} minScaleFactor={0.85} fixedSize={{horizontal:false,vertical:true}}>{d.overview?.exit==="—"?d.overview.exitNote??"—":d.overview?.exit??"—"}</Text></VStack>
   <Spacer minLength={0}/>
   <CompactRoutes rows={rows}/>
-  <Spacer minLength={0}/><HStack>{d.cronInterval&&!d.error&&!d.stale?<SamplingInterval d={d} compact/>:<Text font={9} foregroundStyle={d.error?ORANGE:T2} lineLimit={1}>{d.error?(state.kind==="cached"?"离线缓存":"采样异常"):"更新"}</Text>}<Spacer minLength={0}/>{refresh}</HStack>
+  <Spacer minLength={0}/><HStack>{d.cronInterval&&!d.error&&!d.stale?<SamplingInterval d={d} compact/>:<Text font={9} foregroundStyle={d.error?WARNING_TEXT:T2} lineLimit={1}>{d.error?(state.kind==="cached"?"离线缓存":"采样异常"):"更新"}</Text>}<Spacer minLength={0}/>{refresh}</HStack>
  </VStack>
  else if(large) content=<VStack alignment="leading" spacing={0} frame={{maxWidth:"infinity",maxHeight:"infinity",alignment:"topLeading"}}>
    <VStack alignment="leading" spacing={4} padding={{top:12,horizontal:12,bottom:7}}>
     <Header d={d} action={action} logoLink bodyURL={url}/>
     <Link url={url}><VStack alignment="leading" spacing={6}><Summary d={d} horizontalInset={2}/><Footer d={d}/>
      <Trend rows={rows} height={(count===4?97:count===3?112:count===2?132:count===1?146:95)+(count>0?2:0)+(count>0&&!d.error?15:0)} hours={chartHoursOf(d.snap?.config)} interval={maxSampleInterval(d.snap?.config)}/>
-     {d.error?<Text font={9} foregroundStyle={ORANGE} lineLimit={1}>{state.kind==="cached"?"显示上次缓存":"采样暂未更新"}</Text>:null}
+     {d.error?<Text font={9} foregroundStyle={WARNING_TEXT} lineLimit={1}>{state.kind==="cached"?"显示上次缓存":"采样暂未更新"}</Text>:null}
     </VStack></Link>
    </VStack>
    {count?<Link url={url}><Rows rows={rows} limit={4} fullBleed/></Link>:<Spacer minLength={0}/>}

@@ -1,7 +1,7 @@
 import {Navigation,NavigationStack,Script,ScrollView,VStack,HStack,Text,Image,Spacer,Button,SecureField,TextField,Toggle,Picker,RoundedRectangle,useState,useEffect,Widget} from "scripting"
 import {hasKey,saveKey,localPort,localConfig,cached,loadDashboard,discover,listExitGroups,saveConfig,probeNow,clearHistory,cronMode,cronStatus,cronPhase,cronLabel,cronUpdateRecommended,enableCron,disableCron,checkCron,renewCronKey,installCronPlugin,updateCronPlugin,openCronPlugin} from "./client"
 import {Config,Dashboard,Route,Row,COLORS,newRoute,pct,time,MAX_VISIBLE,displayed,CHART_HOURS,ChartHours,chartHoursOf,chartBucket,parseMcpPort,DEFAULT_MCP_PORT,SAMPLE_INTERVALS,DEFAULT_SAMPLE_INTERVAL,sampleIntervalOf,DEFAULT_CELLULAR_INTERVAL,cellularIntervalOf,maxSampleInterval} from "./model"
-import {Header,Summary,Trend,Rows,Footer,EmptyPanel,panelState,hasPanelData,PanelActionLabel,routeHeaderColor,T1,T2,CARD,BLUE,GREEN,ORANGE,RED} from "./views"
+import {Header,Summary,Trend,Rows,Footer,EmptyPanel,panelState,hasPanelData,PanelActionLabel,routeHeaderColor,T1,T2,CARD,BLUE,ACTION_BLUE,STATUS_GREEN,STATUS_RED,WARNING_TEXT} from "./views"
 import {MonitorAutosave,SaveState,DraftRecord,recoverDraft,sameConfig} from "./autosave"
 const DRAFT_KEY="loon-probe-monitor-draft-v1"
 let activeAutosave:MonitorAutosave|null=null
@@ -13,7 +13,7 @@ function Card({children,title,accessory}:{children:any,title:string,accessory?:a
 }
 type ConnectionState="missing"|"unverified"|"testing"|"verified"|"failed"
 function ConnectionIndicator({state}:{state:ConnectionState}){
- const states={missing:{symbol:"key.fill",color:ORANGE,label:"尚未设置 Key"},unverified:{symbol:"clock",color:T2,label:"连接待验证"},testing:{symbol:"ellipsis.circle",color:T2,label:"正在验证连接"},verified:{symbol:"checkmark.circle.fill",color:GREEN,label:"连接已验证"},failed:{symbol:"exclamationmark.circle.fill",color:RED,label:"最近连接验证或保存失败"}} as const
+ const states={missing:{symbol:"key.fill",color:WARNING_TEXT,label:"尚未设置 Key"},unverified:{symbol:"clock",color:T2,label:"连接待验证"},testing:{symbol:"ellipsis.circle",color:T2,label:"正在验证连接"},verified:{symbol:"checkmark.circle.fill",color:STATUS_GREEN,label:"连接已验证"},failed:{symbol:"exclamationmark.circle.fill",color:STATUS_RED,label:"最近连接验证或保存失败"}} as const
  const s=states[state];
  return <Image systemName={s.symbol} font={15} foregroundStyle={s.color} accessibilityLabel={s.label}/>
 }
@@ -30,7 +30,7 @@ function HistoryTable({rows}:{rows:Row[]}){
   {label:"最高 ms",value:(r:Row)=>latency(r.max)},{label:"最低 ms",value:(r:Row)=>latency(r.min)},
   {label:"P50 ms",value:(r:Row)=>latency(r.median)},{label:"P95 ms",value:(r:Row)=>latency(r.p95)},
   {label:"抖动 ms",value:(r:Row)=>latency(r.jitter)},{label:"失败率",value:(r:Row)=>pct(r.failureRate)},
-  {label:"成功采样次数",value:(r:Row)=>String(r.count)},{label:"采样失败次数",value:(r:Row)=>String(r.incomplete??0)}
+  {label:"采样成功次数",value:(r:Row)=>String(r.count)},{label:"采样失败次数",value:(r:Row)=>String(r.incomplete??0)}
  ]
  const groups=Array.from({length:Math.ceil(active.length/4)},(_,i)=>active.slice(i*4,i*4+4));
  const headHeight=26,rowHeight=21,gap=5
@@ -42,12 +42,13 @@ function HistoryTable({rows}:{rows:Row[]}){
  const row=(name:string,cells:any[],height=rowHeight)=><HStack key={name} spacing={gap} frame={{height}}>{label(name)}{cells}</HStack>
  return <VStack alignment="leading" spacing={12}>
   {groups.map((group,i)=>{
+   const longNames=group.some(r=>Array.from(r.name).length>10);
    const hasStatus=group.some(r=>!!r.lastStatus&&r.lastStatus!=="TCP");
    return <VStack key={"history-"+i} alignment="leading" spacing={0}>
-    {row("线路",group.map(r=><Text key={r.id} font={11} fontWeight="semibold" foregroundStyle={routeHeaderColor(r.color)} lineLimit={1} minScaleFactor={0.65} accessibilityLabel={r.name} frame={cellFrame}>{r.name}</Text>),headHeight)}
+    {row("线路",group.map(r=><Text key={r.id} font={11} fontWeight="semibold" foregroundStyle={routeHeaderColor(r.color)} lineLimit={longNames?2:1} minScaleFactor={0.85} accessibilityLabel={r.name} frame={cellFrame}>{r.name}</Text>),longNames?34:headHeight)}
     {metrics.map(m=>row(m.label,group.map(r=>value(r.id,m.value(r)))))}
     {row("最新时间",group.map(r=>value(r.id,r.lastAt?time(r.lastAt):"未采样",T2)))}
-    {hasStatus?row("最新状态",group.map(r=>value(r.id,r.lastStatus&&r.lastStatus!=="TCP"?String(r.lastStatus).startsWith("未完成")?"采样失败":String(r.lastStatus):"—",r.lastStatus==="TCP 失败"?RED:ORANGE))):null}
+    {hasStatus?row("最新状态",group.map(r=>value(r.id,r.lastStatus&&r.lastStatus!=="TCP"?String(r.lastStatus).startsWith("未完成")?"采样失败":String(r.lastStatus):"—",r.lastStatus==="TCP 失败"?STATUS_RED:WARNING_TEXT))):null}
    </VStack>
   })}
  </VStack>
@@ -110,20 +111,20 @@ function Main(){
  async function resetHistory(){const r=await clearHistory();setD(r.dashboard);setConfirmReset(false);setBackgroundStatus(cronStatus());setNotice(r.warning??"历史数据已清除，将从下一次采样重新积累");Widget.reloadAll()}
  async function returnToPanel(){if(!await autosave.flush())return;if(hasKey())await reload();setShowSettings(false)}
  return <NavigationStack><ScrollView navigationTitle={showSettings?"探针设置":"Loon Probe"} navigationBarTitleDisplayMode="inline">
-  <VStack alignment="leading" spacing={14} padding={16}>
-    {showSettings?<HStack><Button title="返回面板" action={()=>void work(returnToPanel)} disabled={busy}/><Spacer/><Text font={12} foregroundStyle={saveState.phase==="error"?ORANGE:T2}>{({idle:"修改自动保存",pending:"等待保存",saving:"正在保存…",saved:"已保存",error:"未保存"} as const)[saveState.phase]}</Text></HStack>:<>
-    <Header d={d} action={<HStack spacing={9}><Button action={openSettings} buttonStyle="plain"><Image systemName="gearshape" font={15} foregroundStyle={BLUE}/></Button><Button action={()=>void work(refresh)} buttonStyle="plain" disabled={busy||!ready}><HStack spacing={4}><Text font={10} foregroundStyle={T2} monospacedDigit>{d.overview?.updated?time(d.overview.updated):"—"}</Text><Image systemName="arrow.clockwise" font={15} foregroundStyle={BLUE}/></HStack></Button></HStack>}/>
+  <VStack alignment="leading" spacing={14} padding={showSettings?16:{top:10,horizontal:16,bottom:16}}>
+    {showSettings?<HStack><Button title="返回面板" action={()=>void work(returnToPanel)} disabled={busy}/><Spacer/><Text font={12} foregroundStyle={saveState.phase==="error"?WARNING_TEXT:T2}>{({idle:"修改自动保存",pending:"等待保存",saving:"正在保存…",saved:"已保存",error:"未保存"} as const)[saveState.phase]}</Text></HStack>:<>
+    <Header d={d} action={<HStack spacing={9}><Button action={openSettings} buttonStyle="plain"><Image systemName="gearshape" font={15} foregroundStyle={ACTION_BLUE}/></Button><Button action={()=>void work(refresh)} buttonStyle="plain" disabled={busy||!ready}><HStack spacing={4}><Text font={10} foregroundStyle={T2} monospacedDigit>{d.overview?.updated?time(d.overview.updated):"—"}</Text><Image systemName="arrow.clockwise" font={15} foregroundStyle={ACTION_BLUE}/></HStack></Button></HStack>}/>
     {!hasPanelData(d)?<EmptyPanel d={d} action={panelState(d).kind==="loading"?undefined:<Button action={openSettings} buttonStyle="plain"><PanelActionLabel title="前往设置"/></Button>}/>:<>
-    <Summary d={d}/><Footer d={d}/>
-    <Trend rows={rows} height={125} interval={maxSampleInterval(cfg)} hours={chartHoursOf(d.snap?.config??cfg)}/>
-    <Rows rows={rows} limit={4}/>
+    <Summary d={d} detail/><Footer d={d}/>
+    <Trend rows={rows} height={125} detail interval={maxSampleInterval(cfg)} hours={chartHoursOf(d.snap?.config??cfg)}/>
+    <Rows rows={rows} limit={4} detail/>
     {d.stale?note(d.connectionVerified===false?"离线缓存 · "+time(d.overview?.updated):"采样暂未更新 · "+time(d.overview?.updated)):null}
     </>}
 
     </>}
-    {notice?<Text font={12} foregroundStyle={notice.includes("失败")||notice.includes("无法")?ORANGE:BLUE}>{notice}</Text>:null}
+    {notice?<Text font={12} foregroundStyle={notice.includes("失败")||notice.includes("无法")?WARNING_TEXT:ACTION_BLUE}>{notice}</Text>:null}
     {showSettings?<>
-      {saveState.phase==="error"?<HStack spacing={8}><Text font={12} foregroundStyle={ORANGE}>{saveState.error}</Text><Spacer/><Button title="重试" action={()=>void work(async()=>{await autosave.flush()})} disabled={busy}/></HStack>:null}
+      {saveState.phase==="error"?<HStack spacing={8}><Text font={12} foregroundStyle={WARNING_TEXT}>{saveState.error}</Text><Spacer/><Button title="重试" action={()=>void work(async()=>{await autosave.flush()})} disabled={busy}/></HStack>:null}
       <Card title="MCP 设置" accessory={<ConnectionIndicator state={connection}/>}>
         <HStack spacing={6} frame={{maxWidth:"infinity"}}>{fieldLabel("Key")}<SecureField title="" accessibilityLabel="Key" prompt={ready?"已保存，可替换":"粘贴授权 Key"} value={key} onChanged={editKey} disabled={busy} frame={{minWidth:0,maxWidth:"infinity"}}/><Button title="保存" action={()=>void work(testAndSave)} disabled={busy||(!ready&&!key.trim())||!portText.trim()}/></HStack>
         <HStack spacing={6} frame={{maxWidth:"infinity"}}>{fieldLabel("端口")}<TextField title="" accessibilityLabel="端口" prompt="9270" value={portText} onChanged={editPort} disabled={busy} frame={{minWidth:0,maxWidth:"infinity"}}/><Button title="默认" action={()=>editPort(String(DEFAULT_MCP_PORT))} disabled={busy}/></HStack>
@@ -138,7 +139,7 @@ function Main(){
         {note(confirmed?"Cron 后台运行中，按设定周期进行原生 TCP 采样。":background?"后台运行尚未确认，暂时继续在小组件刷新时采样，建议开启 Cron 采样。":"默认随小组件刷新采样，系统不保证按分钟后台唤醒。建议开启 Cron 采样。")}
       </Card>
       <Card title="后台定时采样 · Cron">
-        <HStack spacing={6}><Image systemName="clock.arrow.circlepath" foregroundStyle={confirmed?GREEN:background?ORANGE:T2}/><Text font={14} fontWeight="semibold" foregroundStyle={confirmed?GREEN:background?ORANGE:T1} lineLimit={1} minScaleFactor={0.7}>{cronLabel(phase)}{statusRead.error?"（已缓存）":""}</Text><Spacer minLength={0}/>{backgroundStatus.lastTick?<Text font={11} foregroundStyle={T2} lineLimit={1}>{time(backgroundStatus.lastTick)}</Text>:null}</HStack>
+        <HStack spacing={6}><Image systemName="clock.arrow.circlepath" foregroundStyle={confirmed?STATUS_GREEN:background?WARNING_TEXT:T2}/><Text font={14} fontWeight="semibold" foregroundStyle={confirmed?STATUS_GREEN:background?WARNING_TEXT:T1} lineLimit={1} minScaleFactor={0.7}>{cronLabel(phase)}{statusRead.error?"（已缓存）":""}</Text><Spacer minLength={0}/>{backgroundStatus.lastTick?<Text font={11} foregroundStyle={T2} lineLimit={1}>{time(backgroundStatus.lastTick)}</Text>:null}</HStack>
         {background&&statusRead.pending?note("正在读取后台状态…"):background&&statusRead.error?note("后台状态读取失败，当前显示上次已确认状态。"):null}
         {!background?<>
         <Button title="启动 Cron" disabled={!ready||busy} action={()=>void work(async()=>{if(!await autosave.flush())return;const c={...autosave.current,interval:sampleIntervalOf(autosave.current),cellularInterval:cellularIntervalOf(autosave.current)};const result=await enableCron(c);autosave.adopt(c);setBackground(cronMode());setBackgroundStatus(cronStatus());setNotice(result.message);Widget.reloadAll();if(!result.installed&&!await openCronPlugin())setNotice("未能打开 Loon，请使用一键唤起安装入口重试")})}/></>:<>
@@ -184,7 +185,7 @@ function Main(){
           <Button title="添加所选节点" action={()=>add(candidate)} disabled={busy} frame={{minWidth:100}}/>
         </HStack>
         {cfg.routes.map(r=><VStack key={r.id} alignment="leading" spacing={8} padding={8} background={<RoundedRectangle cornerRadius={11} fill={{light:"#FFFFFF",dark:"#1C1C1E"}}/>}>
-          <Button action={()=>setExpanded(expanded===r.id?null:r.id)} buttonStyle="plain"><HStack spacing={8}><Image systemName="circle.fill" foregroundStyle={/^#[\da-f]{6}$/i.test(r.color)?r.color:BLUE}/><VStack alignment="leading" spacing={3}><Text font={14} fontWeight="semibold" lineLimit={1}>{r.name}</Text><Text font={11} foregroundStyle={T2} lineLimit={1}>{r.node} · {r.enabled?"已启用":"已暂停"}{r.visible?" · 显示":""}</Text></VStack><Spacer/><Image systemName={expanded===r.id?"chevron.up":"chevron.down"} font={12} foregroundStyle={T2}/></HStack></Button>
+          <Button action={()=>setExpanded(expanded===r.id?null:r.id)} buttonStyle="plain"><HStack spacing={8}><Image systemName="circle.fill" foregroundStyle={/^#[\da-f]{6}$/i.test(r.color)?r.color:BLUE}/><VStack alignment="leading" spacing={3}><Text font={14} fontWeight="semibold" fixedSize={{horizontal:false,vertical:true}}>{r.name}</Text><Text font={11} foregroundStyle={T2} fixedSize={{horizontal:false,vertical:true}}>{r.node} · {r.enabled?"已启用":"已暂停"}{r.visible?" · 显示":""}</Text></VStack><Spacer/><Image systemName={expanded===r.id?"chevron.up":"chevron.down"} font={12} foregroundStyle={T2}/></HStack></Button>
           {expanded===r.id?<>
           <TextField title="显示名称" value={r.name} onChanged={v=>update(r.id,{name:v},450)} disabled={busy}/>
           <TextField title="颜色 #RRGGBB" value={r.color} onChanged={v=>update(r.id,{color:v},450)} disabled={busy}/>
