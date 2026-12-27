@@ -15,7 +15,9 @@
 
 <p align="center"><strong>简体中文</strong> · <a href="README.en.md">English</a></p>
 
-> 作者：baby。当前由 [SirilLM/siri-llm](<https://github.com/SirilLM/siri-llm>) 仓库维护。
+> 2026-12-15 从 [githubdulong/Script](https://github.com/githubdulong/Script/tree/master/BabyBackup/siri-llm) 的 `master` 分支 Fork。
+>
+> 2026-12-22 起同步 [SirilLM/siri-llm](https://github.com/SirilLM/siri-llm) 的 `main` 分支。作者：baby。
 
 Surge、Loon、Quantumult X、Stash、Shadowrocket 通用：把 Siri 的通用问答和画图改成用你自己的大模型，不需要服务器。
 
