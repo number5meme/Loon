@@ -1,6 +1,6 @@
 #!name = Ad Block
 #!desc = 拦截常见广告的专用域名
-#!date = 2026-12-25
+#!date = 2026-12-28
 #!homepage = https://github.com/number5meme/Loon
 #!author = number5meme[https://github.com/number5meme]
 #!icon = https://raw.githubusercontent.com/Orz-3/mini/master/Color/Adblock.png
@@ -26,7 +26,6 @@ DOMAIN,lf-ad-ies.bytecdn.cn,REJECT
 DOMAIN-SUFFIX,gdt.qq.com,REJECT
 DOMAIN-SUFFIX,gdtimg.com,REJECT
 DOMAIN-SUFFIX,ugdtimg.com,REJECT
-DOMAIN,ads.privacy.qq.com,REJECT
 DOMAIN,pgdt.gtimg.cn,REJECT
 DOMAIN,sdk.e.qq.com,REJECT
 DOMAIN,tangram.e.qq.com,REJECT
