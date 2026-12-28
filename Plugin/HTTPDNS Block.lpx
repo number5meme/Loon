@@ -71,6 +71,9 @@ DOMAIN,httpdns.meituan.com,REJECT
 DOMAIN,httpdnsmultiapi.meituan.com,REJECT
 DOMAIN,httpdnsmultiapivip.meituan.com,REJECT
 DOMAIN,httpdnsvip.meituan.com,REJECT
+DOMAIN,dnspod.meituan.httpdns.qcloud.com,REJECT
+DOMAIN,dnspod.meituan.httpdns.start.qcloud.com,REJECT
+URL-REGEX,^http://103\.37\.155\.60(?::80)?/fetch(?:[/?]|$),REJECT
 
 # 哔哩哔哩
 DOMAIN,httpdns.bilivideo.com,REJECT

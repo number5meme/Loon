@@ -1,6 +1,6 @@
 #!name = N5M
 #!desc = ‌Custom rules and overrides
-#!date = 2026-12-25
+#!date = 2026-12-28
 #!homepage = https://github.com/number5meme/Loon
 #!author = number5meme[https://github.com/number5meme]
 #!icon = https://raw.githubusercontent.com/Orz-3/mini/master/Color/Nucleus.png
@@ -24,6 +24,9 @@ IP-CIDR6,2620:149:a44::/48,DIRECT,no-resolve
 IP-CIDR6,2403:300:a42::/48,DIRECT,no-resolve
 IP-CIDR6,2403:300:a51::/48,DIRECT,no-resolve
 IP-CIDR6,2a01:b740:a42::/48,DIRECT,no-resolve
+
+# NTP
+AND,((PROTOCOL,UDP),(DEST-PORT,123)),DIRECT
 
 # Proxy
 DOMAIN-KEYWORD,stripe,PROXY
