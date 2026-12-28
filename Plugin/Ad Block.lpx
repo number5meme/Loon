@@ -13,14 +13,22 @@ DOMAIN-SUFFIX,doubleclick-cn.net,REJECT
 DOMAIN-SUFFIX,googlesyndication.com,REJECT
 DOMAIN-SUFFIX,googlesyndication-cn.com,REJECT
 DOMAIN-SUFFIX,googleadservices.com,REJECT
+DOMAIN,adservice.google.com,REJECT
+DOMAIN,static.googleadsserving.cn,REJECT
 
 # Amazon Ads
 DOMAIN-SUFFIX,amazon-adsystem.com,REJECT
+DOMAIN,mads.amazon.com,REJECT
 
 # 字节跳动（穿山甲）
 DOMAIN-SUFFIX,pangle.io,REJECT
 DOMAIN-SUFFIX,byteadverts.com,REJECT
 DOMAIN,lf-ad-ies.bytecdn.cn,REJECT
+DOMAIN,p3-ad-sign.byteimg.com,REJECT
+DOMAIN,p16-ad.byteoversea.com,REJECT
+DOMAIN,v16-ad.byteoversea.com,REJECT
+DOMAIN,ad.zijieapi.com,REJECT
+DOMAIN,lf-static.tiktokpangle-cdn-us.com,REJECT
 
 # 腾讯广告
 DOMAIN-SUFFIX,gdt.qq.com,REJECT
@@ -29,11 +37,13 @@ DOMAIN-SUFFIX,ugdtimg.com,REJECT
 DOMAIN,pgdt.gtimg.cn,REJECT
 DOMAIN,sdk.e.qq.com,REJECT
 DOMAIN,tangram.e.qq.com,REJECT
+DOMAIN,ssp.qq.com,REJECT
 
 # 腾讯音乐
 DOMAIN,tmead.y.qq.com,REJECT
 DOMAIN,tmeadbak.y.qq.com,REJECT
 DOMAIN,tmeadcomm.y.qq.com,REJECT
+DOMAIN,ad.tencentmusic.com,REJECT
 
 # 百度联盟
 DOMAIN-SUFFIX,union.baidu.com,REJECT
@@ -53,23 +63,47 @@ DOMAIN-SUFFIX,adukwai.com,REJECT
 DOMAIN-SUFFIX,adkwai.com,REJECT
 DOMAIN,adtrack.e.kuaishou.com,REJECT
 DOMAIN,gdfp.gifshow.com,REJECT
+DOMAIN,ali-ad.a.yximgs.com,REJECT
+DOMAIN,tx-ad.a.yximgs.com,REJECT
+DOMAIN,hw-ot-ad.a.yximgs.com,REJECT
 
 # 阿里妈妈（Tanx）
 DOMAIN,et.tanx.com,REJECT
 DOMAIN,df.tanx.com,REJECT
 DOMAIN,opehs.tanx.com,REJECT
 
+# 淘宝
+DOMAIN,rtb.julang.taobao.com,REJECT
+
+# 优酷
+DOMAIN,adx-open-service.youku.com,REJECT
+DOMAIN,ad.youku.com,REJECT
+DOMAIN,ykad-data.youku.com,REJECT
+DOMAIN,cad.youku.com,REJECT
+
 # AICLK
 DOMAIN,cpc-service-square.aiclk.com,REJECT
 DOMAIN,logrcv.aiclk.com,REJECT
 
-# UC 汇川
+# UC
 DOMAIN,hc-ssp.sm.cn,REJECT
 DOMAIN,huichuan.sm.cn,REJECT
 DOMAIN,huichuan-mc.sm.cn,REJECT
+DOMAIN,adslot.uc.cn,REJECT
+DOMAIN,ucads.ucweb.com,REJECT
 
 # 小米
 DOMAIN-SUFFIX,ad.xiaomi.com,REJECT
+
+# OPPO
+DOMAIN,ads.heytapmobi.com,REJECT
+DOMAIN,adsfs.heytapimage.com,REJECT
+DOMAIN,ads.oppomobile.com,REJECT
+DOMAIN,adsfs.oppomobile.com,REJECT
+
+# realme
+DOMAIN,bdapi-ads.realmemobile.com,REJECT
+DOMAIN,bdapi-in-ads.realmemobile.com,REJECT
 
 # Xelements
 DOMAIN-SUFFIX,ad.xelements.cn,REJECT
@@ -163,6 +197,16 @@ DOMAIN-SUFFIX,yiweiads.com,REJECT
 # 网易
 DOMAIN,iad.g.163.com,REJECT
 
+# 微博
+DOMAIN,adstrategy.biz.weibo.com,REJECT
+DOMAIN,ad.weibo.com,REJECT
+
+# 美团
+DOMAIN,impdsp.meituan.com,REJECT
+
+# WPS
+DOMAIN,api-ad-adapter.wps.com,REJECT
+
 # 京东
 DOMAIN,dsp-x.jd.com,REJECT
 
@@ -200,7 +244,9 @@ DOMAIN-SUFFIX,vungle.com,REJECT
 DOMAIN-SUFFIX,tapjoy.com,REJECT
 
 # InMobi
-DOMAIN-SUFFIX,inmobi.com,REJECT
+DOMAIN,ads.inmobi.com,REJECT
+DOMAIN,appgw.inmobi.com,REJECT
+DOMAIN,config.inmobi.com,REJECT
 DOMAIN-SUFFIX,inmobi.cn,REJECT
 DOMAIN-SUFFIX,inmobicdn.net,REJECT
 

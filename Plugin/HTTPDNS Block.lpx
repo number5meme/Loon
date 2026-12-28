@@ -1,6 +1,6 @@
 #!name = HTTPDNS Block
 #!desc = 拦截常见 HTTPDNS，解析回到 Loon
-#!date = 2026-12-25
+#!date = 2026-12-28
 #!homepage = https://github.com/number5meme/Loon
 #!author = number5meme[https://github.com/number5meme]
 #!icon = https://raw.githubusercontent.com/Orz-3/mini/master/Color/Vpn.png
@@ -64,11 +64,13 @@ DOMAIN,music.httpdns.c.163.com,REJECT
 # 快手
 DOMAIN,httpdns.kwd.inkuai.com,REJECT
 DOMAIN,kuaishou.httpdns.pro,REJECT
+DOMAIN,apidns.kwd.inkuai.com,REJECT
 
 # 美团
 DOMAIN,httpdns.meituan.com,REJECT
 DOMAIN,httpdnsmultiapi.meituan.com,REJECT
 DOMAIN,httpdnsmultiapivip.meituan.com,REJECT
+DOMAIN,httpdnsvip.meituan.com,REJECT
 
 # 哔哩哔哩
 DOMAIN,httpdns.bilivideo.com,REJECT
@@ -87,6 +89,7 @@ DOMAIN,yyapp-httpdns.gslb.yy.com,REJECT
 DOMAIN,union-httpdns.gslb.yy.com,REJECT
 DOMAIN,yuyin-httpdns.gslb.yy.com,REJECT
 DOMAIN,httpdns-v6.gslb.yy.com,REJECT
+DOMAIN,httpdns.gslb.yy.com,REJECT
 
 # 京东
 DOMAIN,dns.jd.com,REJECT
@@ -99,6 +102,16 @@ DOMAIN,hdns.ksyun.com,REJECT
 
 # 斗鱼
 DOMAIN,dotserver.douyucdn.cn,REJECT
+
+# 火山引擎
+# https://docs.volcengine.com/docs/traffic-route-dns-suite/set-httpdns-domain-list?lang=zh
+DOMAIN,httpdns.volcengineapi.com,REJECT
+
+# 央视
+DOMAIN,httpdns.cctv.com,REJECT
+
+# 知乎
+DOMAIN,httpdns.zhihu.com,REJECT
 
 # 阿里云官方启动接入点（中国内地及海外，单地址；2026-12-25 核对）
 # https://help.aliyun.com/zh/document_detail/2868006.html
