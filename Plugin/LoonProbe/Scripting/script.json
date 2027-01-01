@@ -2,7 +2,7 @@
   "name": "Loon Probe",
   "icon": "balloon.fill",
   "color": "#39304D",
-  "version": "0.5.8",
+  "version": "0.5.9",
   "description": "A native Loon network monitor.",
   "localizedNames": {
     "zh": "Loon Probe"

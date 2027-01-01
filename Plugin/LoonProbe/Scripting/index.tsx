@@ -30,7 +30,7 @@ function HistoryTable({rows}:{rows:Row[]}){
   {label:"最高 ms",value:(r:Row)=>latency(r.max)},{label:"最低 ms",value:(r:Row)=>latency(r.min)},
   {label:"P50 ms",value:(r:Row)=>latency(r.median)},{label:"P95 ms",value:(r:Row)=>latency(r.p95)},
   {label:"抖动 ms",value:(r:Row)=>latency(r.jitter)},{label:"失败率",value:(r:Row)=>pct(r.failureRate)},
-  {label:"采样成功次数",value:(r:Row)=>String(r.count)},{label:"采样失败次数",value:(r:Row)=>String(r.incomplete??0)}
+  {label:"采样成功次数",value:(r:Row)=>String(r.count-r.failed)},{label:"采样失败次数",value:(r:Row)=>String(r.failed+(r.incomplete??0))}
  ]
  const groups=Array.from({length:Math.ceil(active.length/4)},(_,i)=>active.slice(i*4,i*4+4));
  const headHeight=26,rowHeight=21,gap=5
@@ -206,7 +206,7 @@ function Main(){
     </>:null}
     {!showSettings&&(hasPanelData(d)||rows.some(r=>r.count>0||(r.incomplete??0)>0))?<Card title="最近 24 小时历史明细">
       <HistoryTable rows={rows}/>
-      {note("延迟采用 Loon 原生 TCP 握手耗时，抖动为相邻成功采样差值均值，失败率为已完成 TCP 测速中的失败占比。")}
+      {note("延迟采用 Loon 原生 TCP 握手耗时，抖动为相邻成功采样差值均值，失败率为实际采样中未取得有效 TCP 结果的占比，未发起采样不计入。")}
     </Card>:null}
   </VStack>
  </ScrollView></NavigationStack>

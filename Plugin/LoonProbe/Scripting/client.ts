@@ -1,5 +1,5 @@
 import {fetch as sFetch} from "scripting"
-import {append,snapshot,parsePair,LatencyPair,Histories,Sample} from "./native"
+import {append,snapshot,parsePair,LatencyPair,Histories,Sample,isUnattempted,SNAPSHOT_VERSION} from "./native"
 import {CRON_CODE,CRON_LINE} from "./cron-engine"
 import {resolvePolicyExit} from "./exit"
 export {CRON_CODE,CRON_LINE}
@@ -16,7 +16,7 @@ const cronConfig=(cfg:Config)=>({...cfg,wifiInterval:sampleIntervalOf(cfg),inter
 export const localConfig=():Config=>Storage.get<Config>(CONFIG)??DEFAULT
 export const cached=():Dashboard=>{
  const d=Storage.get<Dashboard>(CACHE)??{snap:null,overview:null}
- if(!resetAt())return d.snap?.rows.some(r=>r.min===undefined||r.max===undefined||r.incomplete===undefined)?{...d,snap:snap()}:d
+ if(!resetAt())return d.snap&&(d.snap.version!==SNAPSHOT_VERSION||d.snap.rows.some(r=>r.min===undefined||r.max===undefined||r.incomplete===undefined))?{...d,snap:snap(),overview:d.overview?{...d.overview,exitReading:readExit(d.overview)}:null}:d
  return {...d,snap:snap(),overview:d.overview?{...d.overview,exitReading:readExit(d.overview)}:null}
 }
 const EXIT_HISTORY="loon-probe-current-exit-history-v1", EXIT_LOCK="loon-probe-current-exit-lock-v1", EXIT_PAIR="loon-probe-current-exit-pair-v1";
@@ -290,7 +290,7 @@ function currentExitSamples(o:Pick<Overview,"profile"|"exit">,t=Date.now()):Samp
  const cfg=localConfig(),h=histories(),key=JSON.stringify([o.profile,o.exit]),map=new Map<number,Sample>();
  for(const r of cfg.routes)if(r.enabled&&r.node===o.exit&&h[r.id]?.node===o.exit)for(const x of h[r.id].samples)map.set(x[0],x);
  for(const x of getExitHistory()[key]??[])map.set(x[0],x);
- return [...map.values()].filter(x=>x[0]>=t-EXIT_DAY&&x[0]<=t).sort((a,b)=>a[0]-b[0]).slice(-1440);
+ return [...map.values()].filter(x=>x[0]>=t-EXIT_DAY&&x[0]<=t&&!isUnattempted(x)).sort((a,b)=>a[0]-b[0]).slice(-1440);
 }
 function readExit(o:Pick<Overview,"profile"|"exit">):ExitReading{
  if(!o.exit||["—","REJECT","REJECT-DROP","REJECT-TINYGIF"].includes(o.exit))return {lastAt:null,lastMs:null,count:0,failureRate:null};
