@@ -4,7 +4,8 @@ export const isIncomplete=(s:Sample)=>typeof s[2]==="string"&&s[2].startsWith("�
 // Both samplers record time-budget skips, even though no benchmark was started.
 // Keep those records in history, but do not include them in attempted-sample metrics.
 export const isUnattempted=(s:Sample)=>s[2]==="未完成：采样时间不足"
-export const SNAPSHOT_VERSION=3
+const isSuccessful=(s:Sample):s is [number,number,string]=>!isIncomplete(s)&&typeof s[1]==="number"&&Number.isFinite(s[1])&&s[1]>=0
+export const SNAPSHOT_VERSION=4
 export type History={node:string,samples:Sample[]}
 export type Histories=Record<string,History>
 const DAY=86400000
@@ -57,12 +58,13 @@ export function snapshot(cfg:Config,h:Histories,lastRun:number|null,t=Date.now()
  const rows:Row[]=cfg.routes.map(r=>{
    const a=h[r.id]?.node===r.node?h[r.id].samples.filter(s=>s[0]>=t-DAY&&s[0]<=t&&!isUnattempted(s)):[]
    const measured=a.filter(s=>!isIncomplete(s)),incomplete=a.length-measured.length
-   const values=measured.flatMap(s=>s[1]===null||!Number.isFinite(s[1])||s[1]<0?[]:[s[1]]).sort((x,y)=>x-y)
+   const values=measured.filter(isSuccessful).map(s=>s[1]).sort((x,y)=>x-y)
+   const lastFailedAt=a.reduce<number|null>((latest,s)=>isSuccessful(s)?latest:Math.max(latest??s[0],s[0]),null)
    const diffs:number[]=[];for(let i=1;i<a.length;i++){const x=a[i-1][1],y=a[i][1];if(x!==null&&y!==null&&a[i][0]-a[i-1][0]<=Math.max(30,maxSampleInterval(cfg)*2)*60000)diffs.push(Math.abs(y-x))}
    const last=a[a.length-1]
    const rawPoints:[number,number|null][]=shown.has(r.id)?a.filter(s=>s[0]>=t-hours*3600000&&s[0]<=t).map(s=>[s[0],s[1]]):[]
    const {points,spikePoints}=aggregateChart(rawPoints,bucket)
-   return {...r,lastAt:last?.[0]??null,lastMs:last?.[1]??null,lastStatus:last?.[2]??null,count:measured.length,failed:measured.length-values.length,incomplete,median:median(values),min:values[0]??null,max:values[values.length-1]??null,p95:values.length?values[Math.ceil(values.length*.95)-1]:null,jitter:diffs.length?Math.round(diffs.reduce((x,y)=>x+y,0)/diffs.length):null,failureRate:a.length?(a.length-values.length)/a.length:null,points,rawPoints,spikePoints}
+   return {...r,lastAt:last?.[0]??null,lastFailedAt,lastMs:last?.[1]??null,lastStatus:last?.[2]??null,count:measured.length,failed:measured.length-values.length,incomplete,median:median(values),min:values[0]??null,max:values[values.length-1]??null,p95:values.length?values[Math.ceil(values.length*.95)-1]:null,jitter:diffs.length?Math.round(diffs.reduce((x,y)=>x+y,0)/diffs.length):null,failureRate:a.length?(a.length-values.length)/a.length:null,points,rawPoints,spikePoints}
  })
  return {version:SNAPSHOT_VERSION,config:{...cfg,chartHours:hours},lastRun,rows,generatedAt:t}
 }

@@ -48,6 +48,7 @@ function HistoryTable({rows}:{rows:Row[]}){
     {row("线路",group.map(r=><Text key={r.id} font={11} fontWeight="semibold" foregroundStyle={routeHeaderColor(r.color)} lineLimit={longNames?2:1} minScaleFactor={0.85} accessibilityLabel={r.name} frame={cellFrame}>{r.name}</Text>),longNames?34:headHeight)}
     {metrics.map(m=>row(m.label,group.map(r=>value(r.id,m.value(r)))))}
     {row("最新时间",group.map(r=>value(r.id,r.lastAt?time(r.lastAt):"未采样",T2)))}
+    {row("最后失败时间",group.map(r=>value(r.id,r.lastFailedAt!=null?time(r.lastFailedAt):"—",T2)))}
     {hasStatus?row("最新状态",group.map(r=>value(r.id,r.lastStatus&&r.lastStatus!=="TCP"?String(r.lastStatus).startsWith("未完成")?"采样失败":String(r.lastStatus):"—",r.lastStatus==="TCP 失败"?STATUS_RED:WARNING_TEXT))):null}
    </VStack>
   })}
